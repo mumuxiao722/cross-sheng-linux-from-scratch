@@ -5,14 +5,64 @@
   %general-entities;
 ]>
 
-<sect1 id="ch-bootable-introduction">
+<sect1 id="ch-sheng-introduction">
   <?dbhtml filename="introduction.html"?>
 
   <title>Introduction</title>
 
-  <para>It is time to make the LFS system bootable. This chapter
-  discusses creating the <filename>/etc/fstab</filename> file, building a
-  kernel for the new LFS system, and installing the GRUB boot loader so
-  that the LFS system can be selected for booting at startup.</para>
+  <warning>
+    <para>This part of the book is <emphasis role="strong">experimental</emphasis>.
+    It is a documentation fork, not a supported distribution.  The commands
+    have not been validated end to end, some of them depend on kernel and
+    userspace interfaces that are still moving, and a successful build does
+    not imply that the result will boot or that every device will work.</para>
 
+    <para>Keep a working recovery (TWRP or fastboot) available at all times.
+    Flashing boot images and root filesystems can destroy data and, in the
+    worst case, make the device unbootable until it is recovered with a
+    computer.</para>
+  </warning>
+
+  <para>This fork adapts the Cross Linux From Scratch book to the
+  <emphasis>Xiaomi Pad 6S Pro 12.4</emphasis>, whose codename is
+  <quote>sheng</quote>.  The device is an ARM64 tablet based on the Qualcomm
+  SM8550 platform.  It does not boot like a normal PC: there is no UEFI
+  firmware and no GRUB.  The Android bootloader (ABL) loads a signed
+  <filename>boot.img</filename> from a slot, and the Linux port supplies its
+  own kernel, device tree, firmware and userspace.</para>
+
+  <para>The flow in this part is derived from two community projects:</para>
+
+  <itemizedlist>
+    <listitem>
+      <para><ulink url="https://github.com/mumuxiao722/fedora-sheng">fedora-sheng</ulink>
+      &mdash; a community sheng root filesystem project.  It documents the
+      partition layout, the boot image, the device services and the firmware.</para>
+    </listitem>
+    <listitem>
+      <para><ulink url="https://github.com/GhfunNiHe/sheng-fedora-packages">sheng-fedora-packages</ulink>
+      &mdash; community packaging for the mainline kernel, firmware, sensor
+      stack, audio configuration, touch processor, keyboard helper,
+      fingerprint reader and the Iris VA-API driver.</para>
+    </listitem>
+  </itemizedlist>
+
+  <para>This book keeps the LFS/CLFS method of building everything from
+  source, and only borrows their device knowledge, package split and boot
+  procedure.  The community package metadata is used as the reference for
+  what each package installs and which dependencies it needs.</para>
+
+  <para>The base LFS system is still built by the earlier chapters.  This part
+  starts after <xref linkend="chapter-config"/>: the base system exists,
+  but it is a generic LFS system.  Chapters&nbsp;11 and&nbsp;12 turn it into
+  a sheng system by adding the device packages, the sheng kernel and the
+  sheng boot image.  External libraries are linked to BLFS pages.</para>
+
+  <note>
+    <para>This part assumes the <emphasis>systemd</emphasis> edition of the
+    book.  Almost all sheng device packages install systemd units, udev rules
+    and polkit rules.  The SysV edition is not supported for sheng, even
+    though the base CLFS build can still be generated with
+    <literal>REV=sysv</literal>.</para>
+  </note>
 </sect1>

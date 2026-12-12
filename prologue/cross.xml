@@ -35,6 +35,14 @@
   find a host distribution for x86, but this edition can be a start point
   where you can further modify the instruction for other hardware.</para>
 
+  <note id="sheng-cross">
+    <para>This fork is exactly such a modification: it targets the Xiaomi Pad
+    6S Pro (sheng), an ARM64 tablet with an Android bootloader instead of
+    UEFI/GRUB.  The base cross build is still here; the sheng-specific kernel,
+    device packages and boot image are added in
+    <xref linkend="chapter-sheng-intro"/>.</para>
+  </note>
+
   <sect2>
     <title>History of Cross LFS</title>
 

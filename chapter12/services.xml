@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="chapter-sheng-boot-services">
+  <?dbhtml filename="services.html"?>
+
+  <title>Enabling Services</title>
+
+  <para>The device packages install systemd units but do not enable them on a
+  source-built system.  Enable the ones you need from inside the target
+  environment.  If you skipped a package, skip its units as well.</para>
+
+<screen><userinput>systemctl enable NetworkManager
+systemctl enable systemd-resolved
+systemctl enable systemd-timesyncd
+systemctl enable bluetooth
+
+systemctl enable sheng-devauth
+systemctl enable xiaomi-sheng-thp
+systemctl enable xiaomi-charger-mode
+systemctl enable xiaomi-mipps-auth
+
+systemctl enable adsprpcd-sensorspd
+systemctl enable iio-sensor-proxy
+systemctl disable adsprpcd_audiopd.service || true
+
+systemctl enable sheng-wlan
+systemctl enable sheng-suspend-tuning
+systemctl enable bootmac-fix-bluetooth
+systemctl enable mnt-persist.mount
+
+# Optional, if the corresponding packages are installed:
+systemctl enable qteesupplicant 2>/dev/null || true
+systemctl enable qbootctl 2>/dev/null || true
+systemctl enable fprintd 2>/dev/null || true</userinput></screen>
+
+  <para>If you built the fingerprint package, also enable the SFS helper and
+  make sure the fprintd drop-in is in place.</para>
+
+  <warning>
+    <para><filename>adsprpcd_audiopd.service</filename> must stay disabled.
+    The main <filename>adsprpcd</filename> already opens the ADSP listener;
+    the audiopd unit opens a second one and fails with an out-of-memory error
+    on sheng.</para>
+  </warning>
+
+  <para>Set the hostname, create a user and configure sudo as in
+  <xref linkend="chapter-config"/>.  The sheng packages assume a normal
+  systemd system with D-Bus, polkit and udev running.</para>
+
+  <sect2>
+    <title>Checking the First Boot</title>
+
+    <para>After flashing and rebooting, a serial console or a working display
+    is essential for debugging.  Useful checks:</para>
+
+<screen><userinput>systemctl --failed
+dmesg | grep -Ei 'firmware|ath12k|adreno|sensor|qmi|iris'
+lsmod | grep -E 'ath12k|fastrpc|qcom'
+ssccli --help</userinput></screen>
+
+    <para>If the display stays black but the device is otherwise alive, the
+    device tree or the panel driver is the first suspect.  If the root
+    filesystem is not found, check the <literal>root=PARTLABEL=</literal>
+    value in <filename>boot.img</filename> or
+    <filename>extlinux.conf</filename>.</para>
+  </sect2>
+</sect1>

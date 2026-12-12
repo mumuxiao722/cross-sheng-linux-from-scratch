@@ -19,6 +19,7 @@
     <xsl:if test="(contains(@url, '.tar.') or
                    contains(@url, '.tgz')  or
                    contains(@url, '.patch')) and
+                  not(@role = 'nodump') and
                   not(ancestor-or-self::*/@condition = 'pdf')">
       <xsl:choose>
         <xsl:when test="contains(@url,'?download')">

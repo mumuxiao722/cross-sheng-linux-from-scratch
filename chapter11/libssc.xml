@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-libssc">
+  <?dbhtml filename="libssc.html"?>
+
+  <title>Libssc-&sheng-libssc-version;</title>
+
+  <para>This is the userspace library that exposes Qualcomm Sensor Core (SSC)
+  sensors through QMI.  The sheng package adds
+  <filename>wait_for_qmi_service.patch</filename>, which makes the library
+  retry until the QMI service is available.</para>
+
+  <para>Required: <ulink url="&blfs-sheng-book;general/glib2.html">GLib</ulink>,
+  <ulink url="&blfs-sheng-book;general/protobuf.html">Protobuf</ulink>,
+  <ulink url="&blfs-sheng-book;general/protobuf-c.html">protobuf-c</ulink>,
+  <ulink url="&blfs-sheng-book;general/libqmi.html">libqmi</ulink> and
+  <ulink url="&blfs-sheng-book;general/vala.html">Vala</ulink>.</para>
+
+<screen><userinput>tar -xf libssc-&sheng-libssc-version;.tar.gz
+cd libssc
+patch -Np1 -i ../wait_for_qmi_service.patch
+
+mkdir -v build
+cd    build
+meson setup --prefix=/usr --buildtype=release ..
+ninja
+ninja install</userinput></screen>
+
+  <para>This installs <filename>libssc.so</filename>, the
+  <command>ssccli</command> tool, the headers, the pkg-config file and the
+  Vala bindings.  The bindings are used by the keyboard and touch helpers.</para>
+</sect1>

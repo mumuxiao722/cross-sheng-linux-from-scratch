@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="chapter-sheng-flash">
+  <?dbhtml filename="flash.html"?>
+
+  <title>Flashing the Device</title>
+
+  <warning>
+    <para>The following steps modify the partition table and can destroy
+    Android and user data.  Back up everything first.  A mistake can leave the
+    tablet without a bootable system until it is recovered with a computer.</para>
+  </warning>
+
+  <sect2>
+    <title>Preparing the Partition</title>
+
+    <para>These steps are performed in TWRP.  TWRP does not always include
+    <command>parted</command>; push the statically linked ARM build from the
+    sheng community to <filename>/tmp</filename> and run it as
+    <systemitem class="username">root</systemitem>:</para>
+
+<screen><userinput>adb push parted /tmp
+adb shell
+chmod +x /tmp/parted
+/tmp/parted /dev/block/sda</userinput></screen>
+
+    <para>Inside <command>parted</command>, print the table and note the
+    <literal>userdata</literal> partition number.  The numbers below are an
+    example for a 256&nbsp;GB device; use your own values:</para>
+
+<screen><userinput>print
+rm 29
+mkpart userdata ext4 12.7GB 140.7GB
+mkpart linux ext4 140.7GB -0MB
+print
+quit</userinput></screen>
+
+    <para>The first partition keeps Android in <literal>userdata</literal>;
+    the second is the new Linux root filesystem.  For a single-boot
+    installation, do not create <literal>linux</literal>; install into
+    <literal>userdata</literal> instead.  Do not touch the
+    <literal>persist</literal> partition.</para>
+  </sect2>
+
+  <sect2>
+    <title>Flashing the Android Boot Chain</title>
+
+    <para>The examples below use slot B and a partition named
+    <literal>linux</literal>.  Adjust the slot and label to your setup.</para>
+
+<screen><userinput>fastboot erase dtbo_b
+fastboot flash boot_b boot.img
+fastboot flash linux rootfs.img
+fastboot reboot</userinput></screen>
+
+    <para>For single boot, flash the root filesystem to
+    <literal>userdata</literal> and use the single-boot
+    <filename>boot.img</filename>:</para>
+
+<screen><userinput>fastboot flash boot_b boot.img
+fastboot flash userdata rootfs.img
+fastboot reboot</userinput></screen>
+
+    <para>The <filename>boot.img</filename> must have been packed with the
+    matching <literal>root=PARTLABEL=</literal> value.  A mismatch produces a
+    kernel panic with no root filesystem.</para>
+  </sect2>
+
+  <sect2>
+    <title>Flashing the U-Boot Chain</title>
+
+    <para>For the U-Boot chain, flash the U-Boot image built in
+    <xref linkend="chapter-sheng-uboot"/> to the boot slot and the root
+    filesystem to the Linux partition.  For a single-boot installation, flash
+    U-Boot to both slots so that a slot switch cannot lose the bootloader:</para>
+
+<screen><userinput>fastboot flash boot_a uboot-sheng.img
+fastboot flash boot_b uboot-sheng.img
+fastboot flash userdata rootfs.img
+fastboot reboot</userinput></screen>
+
+    <para>U-Boot reads <filename>/boot/extlinux/extlinux.conf</filename> from
+    the root filesystem.  If the menu appears but the kernel does not start,
+    check the <filename>kernel</filename> and <filename>fdt</filename> paths in
+    that file.</para>
+  </sect2>
+
+  <sect2>
+    <title>Recovery</title>
+
+    <para>Keep the previous working <filename>boot.img</filename>,
+    <filename>rootfs.img</filename> and a copy of the original partition
+    table.  If the device does not boot, use fastboot to flash the known-good
+    images, or boot TWRP and restore the partition layout.  The Android
+    bootloader's slot logic may also require <command>qbootctl</command> or a
+    slot switch before it will try Linux again.</para>
+  </sect2>
+</sect1>

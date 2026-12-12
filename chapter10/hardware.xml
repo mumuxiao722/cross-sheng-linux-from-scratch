@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-hardware">
+  <?dbhtml filename="hardware.html"?>
+
+  <title>Hardware Overview</title>
+
+  <para>The following table summarizes the hardware that matters for a
+  Linux port.  It is intentionally short; use the upstream device trees and
+  the kernel configuration as the authoritative source.</para>
+
+  <informaltable>
+    <tgroup cols="2">
+      <colspec colname="component" colwidth="30%"/>
+      <colspec colname="detail" colwidth="70%"/>
+      <thead>
+        <row>
+          <entry>Component</entry>
+          <entry>Notes</entry>
+        </row>
+      </thead>
+      <tbody>
+        <row>
+          <entry>SoC</entry>
+          <entry>Qualcomm SM8550-AB (Snapdragon 8 Gen 2), ARM64.</entry>
+        </row>
+        <row>
+          <entry>GPU</entry>
+          <entry>Adreno 740.  The mainline <filename>msm</filename> driver is
+          used; firmware files are required.</entry>
+        </row>
+        <row>
+          <entry>Display</entry>
+          <entry>12.4 inch, 3048&times;2032.  Panel and backlight are handled
+          by the sheng device tree.</entry>
+        </row>
+        <row>
+          <entry>Storage</entry>
+          <entry>UFS.  Android uses dynamic partitions; the Linux root
+          filesystem normally lives in <literal>userdata</literal> (single
+          boot) or in a new <literal>linux</literal> partition (dual boot).</entry>
+        </row>
+        <row>
+          <entry>Wi-Fi / Bluetooth</entry>
+          <entry>Qualcomm WCN7850 (ath12k) and QCA Bluetooth.  Firmware and
+          a factory MAC file on the persist partition are needed.</entry>
+        </row>
+        <row>
+          <entry>Audio</entry>
+          <entry>WCD938x codec with CS35L43 speaker amplifiers.  ALSA UCM2
+          configuration is device specific.</entry>
+        </row>
+        <row>
+          <entry>Sensors</entry>
+          <entry>Qualcomm Sensor Core (SSC).  Userspace access needs
+          <application>libssc</application>, the sensor configuration files
+          and a running SensorPD DSP daemon.</entry>
+        </row>
+        <row>
+          <entry>Touch / stylus</entry>
+          <entry>Novatek NT36532E touch controller.  The touch host processor
+          (THP) daemon creates standard input devices; stylus status is read
+          from <filename>qcom_battmgr</filename>.</entry>
+        </row>
+        <row>
+          <entry>Fingerprint</entry>
+          <entry>FPC1553 sensor behind Qualcomm QTEE.  The community package
+          bundles a patched libfprint and prebuilt ARM64 QTEE blobs.</entry>
+        </row>
+        <row>
+          <entry>Keyboard cover</entry>
+          <entry>Xiaomi keyboard cover with fold-angle and microphone mute
+          reporting; a userspace helper restores both functions.</entry>
+        </row>
+      </tbody>
+    </tgroup>
+  </informaltable>
+
+  <sect2>
+    <title>How the Device Boots</title>
+
+    <para>The boot chain is fundamentally different from a PC:</para>
+
+    <itemizedlist>
+      <listitem>
+        <para>The Android bootloader (ABL) selects a slot
+        (<literal>_a</literal> or <literal>_b</literal>) and loads
+        <filename>boot.img</filename> from the corresponding
+        <literal>boot</literal> partition.</para>
+      </listitem>
+      <listitem>
+        <para><filename>boot.img</filename> contains the ARM64 kernel and,
+        for sheng, the device tree blob appended to the compressed kernel
+        image.  The kernel command line is embedded in the image header.</para>
+      </listitem>
+      <listitem>
+        <para>There is no GRUB and no UEFI boot manager.  The root filesystem
+        is selected with <literal>root=PARTLABEL=...</literal> on the kernel
+        command line.</para>
+      </listitem>
+      <listitem>
+        <para>An alternative chain replaces <filename>boot.img</filename> with
+        U-Boot.  U-Boot then reads
+        <filename>/boot/extlinux/extlinux.conf</filename> from the root
+        filesystem and boots the kernel from there.</para>
+      </listitem>
+    </itemizedlist>
+
+    <para>GRUB is not part of this fork.  Use
+    <xref linkend="chapter-sheng-boot"/> for the sheng boot process.</para>
+  </sect2>
+</sect1>

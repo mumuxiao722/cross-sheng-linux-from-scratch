@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-chargermode">
+  <?dbhtml filename="charger-mode.html"?>
+
+  <title>Xiaomi-charger-mode-&sheng-charger-mode-version;</title>
+
+  <para>When the kernel command line contains
+  <literal>androidboot.mode=charger</literal>, this service blocks a normal
+  boot, draws a charging screen and runs the MiPPS helper.</para>
+
+<screen><userinput>tar -xf xiaomi-charger-mode-&sheng-charger-mode-version;.tar.gz
+cd xiaomi-charger-mode-&sheng-charger-mode-version;
+
+install -Dm755 xiaomi-charger-mode /usr/libexec/xiaomi-charger-mode
+install -Dm644 xiaomi-charger-mode.service \
+    /usr/lib/systemd/system/xiaomi-charger-mode.service</userinput></screen>
+
+  <para>The charging screen is useful when the device is off and plugged in.
+  Enable the service in
+  <xref linkend="chapter-sheng-boot-services"/>.</para>
+</sect1>

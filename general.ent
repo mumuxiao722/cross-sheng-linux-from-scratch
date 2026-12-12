@@ -146,3 +146,6 @@
 
 <!ENTITY % patches-entities SYSTEM "patches.ent">
 %patches-entities;
+
+<!ENTITY % sheng-entities SYSTEM "sheng.ent">
+%sheng-entities;

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-alsa">
+  <?dbhtml filename="alsa.html"?>
+
+  <title>Alsa-xiaomi-sheng</title>
+
+  <para>The UCM data originally comes from
+  <application>map220v/alsa-ucm-conf</application>, but the sheng packaging
+  adds the <filename>conf.d</filename> entry that makes the card match.
+  This package contains only data files.</para>
+
+  <para>Required:
+  <ulink url="&blfs-sheng-book;multimedia/alsa-lib.html">alsa-lib</ulink>
+  and <ulink url="&blfs-sheng-book;multimedia/alsa-utils.html">alsa-utils</ulink>.</para>
+
+<screen><userinput>cd alsa-xiaomi-sheng
+
+install -d /usr/share/alsa/ucm2/Xiaomi/sheng \
+          /usr/share/alsa/ucm2/conf.d/sm8550 \
+          /etc/modprobe.d
+
+cp -a usr/share/alsa/ucm2/Xiaomi/sheng/. \
+    /usr/share/alsa/ucm2/Xiaomi/sheng/
+cp -a usr/share/alsa/ucm2/conf.d/sm8550/. \
+    /usr/share/alsa/ucm2/conf.d/sm8550/
+install -m644 etc/modprobe.d/99-sheng-alsa-no-snd-seq.conf \
+    /etc/modprobe.d/</userinput></screen>
+
+  <para>The <filename>conf.d/sm8550/Xiaomi-Pad6SPro.conf</filename> entry is
+  what makes UCM match the sound card.</para>
+</sect1>

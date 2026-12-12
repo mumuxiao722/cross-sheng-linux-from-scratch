@@ -83,6 +83,29 @@
 
   </sect2>
 
+  <sect2 id="ch-intro-sheng-resources">
+    <title>Sheng Resources</title>
+
+    <para>The sheng port in this fork depends on community projects that are
+    not part of LFS.  The most useful starting points are:</para>
+
+    <itemizedlist>
+      <listitem><para><ulink url="https://github.com/mumuxiao722/fedora-sheng">fedora-sheng</ulink>
+      &mdash; Fedora root filesystem builder and device notes.</para></listitem>
+      <listitem><para><ulink url="https://github.com/GhfunNiHe/sheng-fedora-packages">sheng-fedora-packages</ulink>
+      &mdash; kernel, firmware and device RPM packaging.</para></listitem>
+      <listitem><para><ulink url="https://github.com/ianchb/sm8550-mainline">sm8550-mainline</ulink>
+      &mdash; mainline kernel and sheng device tree.</para></listitem>
+      <listitem><para><ulink url="https://github.com/ianchb/sheng-firmware">sheng-firmware</ulink>
+      &mdash; device firmware blobs.</para></listitem>
+      <listitem><para><ulink url="https://github.com/SushyDev/u-boot">SushyDev/u-boot</ulink>
+      &mdash; U-Boot source for the sheng port; the book applies the patches in
+      the repository root.</para></listitem>
+      <listitem><para><ulink url="https://github.com/slhssb/xiaomi-sheng-keyboard-backlight">xiaomi-sheng-keyboard-backlight</ulink>
+      &mdash; keyboard backlight control, built from source.</para></listitem>
+    </itemizedlist>
+  </sect2>
+
   <sect2 id="ch-intro-contactinfo">
     <title>Contact Information</title>
 

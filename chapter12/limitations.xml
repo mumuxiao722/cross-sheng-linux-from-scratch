@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="chapter-sheng-limitations">
+  <?dbhtml filename="limitations.html"?>
+
+  <title>Known Limitations</title>
+
+  <para>This port is experimental.  The following limitations are known and
+  are not bugs in the book text.</para>
+
+  <itemizedlist>
+    <listitem>
+      <para><emphasis role="strong">No end-to-end validation.</emphasis>
+      The commands have been assembled from the CLFS book and the community
+      sheng packaging.  They have not been validated as a complete build on
+      every host and every device revision.</para>
+    </listitem>
+
+    <listitem>
+      <para><emphasis role="strong">Kernel and userspace drift.</emphasis>
+      The sheng kernel, firmware and userspace packages move independently.
+      A kernel update can require a matching device tree, firmware or libssc
+      change.  Pin versions and keep the previous working set.</para>
+    </listitem>
+
+    <listitem>
+      <para><emphasis role="strong">Firmware licensing.</emphasis>
+      The device firmware blobs are not distributable as part of a free
+      system.  They are installed from the sheng firmware package for personal
+      use; do not redistribute a kernel image with the blobs built in.</para>
+    </listitem>
+
+    <listitem>
+      <para><emphasis role="strong">Suspend, camera and modem.</emphasis>
+      These are the areas where the community ports still change most often.
+      Do not expect every peripheral to work after a kernel update.</para>
+    </listitem>
+
+  </itemizedlist>
+
+  <para>If something fails, keep the serial console output and the output of
+  <command>dmesg</command>, and compare the failing step with the
+  corresponding RPM spec.  The spec is usually more up to date than this
+  documentation.</para>
+</sect1>

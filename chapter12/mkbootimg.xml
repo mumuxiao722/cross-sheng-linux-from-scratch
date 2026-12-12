@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="chapter-sheng-mkbootimg">
+  <?dbhtml filename="mkbootimg.html"?>
+
+  <title>Mkbootimg</title>
+
+  <para>Install the AOSP boot image packer so that
+  <command>mkbootimg</command> is in <envar>PATH</envar>:</para>
+
+<screen><userinput>mkdir -v mkbootimg
+tar -xf main.tar.gz -C mkbootimg
+cd mkbootimg
+
+PYTHON_SITE=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+install -d "$PYTHON_SITE/gki"
+cp -a gki/. "$PYTHON_SITE/gki/"
+install -Dm755 mkbootimg.py /usr/bin/mkbootimg
+
+mkbootimg --help | head</userinput></screen>
+
+  <para>Both the Android <filename>boot.img</filename> and the U-Boot image
+  are packed with this command.</para>
+</sect1>

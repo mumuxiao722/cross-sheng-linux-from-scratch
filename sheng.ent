@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  Experimental entities for the Xiaomi Pad 6S Pro (sheng) port.
+
+  The versions below are pinned for the book text only.  This fork is
+  explicitly experimental and for reference only.  The BLFS prerequisites
+  are taken from the BLFS 12.4 systemd book.  Update these entities when the
+  upstream releases move.
+-->
+
+<!-- BLFS edition this fork was written against.  Keep the sheng chapters
+     pinned even when the surrounding book is a development snapshot. -->
+<!ENTITY blfs-sheng-book "https://www.linuxfromscratch.org/blfs/view/12.4-systemd/">
+
+<!-- Device and kernel sources -->
+<!ENTITY sheng-kernel-version "7.3.4">
+<!ENTITY sheng-kernel-url "https://github.com/ianchb/sm8550-mainline/archive/&sheng-kernel-version;.tar.gz">
+<!ENTITY sheng-kernel-config-url "https://github.com/ianchb/sm8550-mainline/releases/download/&sheng-kernel-version;/sm8550.config">
+
+<!ENTITY sheng-firmware-url "https://github.com/ianchb/sheng-firmware/archive/refs/heads/master.tar.gz">
+
+<!ENTITY sheng-libssc-version "0.4.4">
+<!ENTITY sheng-libssc-url "https://codeberg.org/DylanVanAssche/libssc/archive/v&sheng-libssc-version;.tar.gz">
+
+<!ENTITY sheng-iio-version "3.9">
+<!ENTITY sheng-iio-url "https://gitlab.freedesktop.org/hadess/iio-sensor-proxy/-/archive/&sheng-iio-version;/iio-sensor-proxy-&sheng-iio-version;.tar.gz">
+
+<!ENTITY sheng-devauth-url "https://github.com/ianchb/sheng_devauth/archive/refs/heads/main.tar.gz">
+
+<!ENTITY sheng-thp-version "0.3.9">
+<!ENTITY sheng-thp-url "https://github.com/ianchb/xiaomi-sheng-thp/archive/refs/tags/v&sheng-thp-version;.tar.gz">
+
+<!ENTITY sheng-keyboard-helper-version "0.2.0">
+<!ENTITY sheng-keyboard-helper-url "https://github.com/ianchb/xiaomi-sheng-keyboard-helper/archive/refs/tags/v&sheng-keyboard-helper-version;.tar.gz">
+
+<!ENTITY sheng-keyboard-backlight-url "https://github.com/slhssb/xiaomi-sheng-keyboard-backlight/archive/refs/heads/main.tar.gz">
+
+<!ENTITY sheng-fingerprint-version "0.1.4">
+<!ENTITY sheng-fingerprint-url "https://github.com/ianchb/xiaomi-sheng-fingerprint/archive/refs/tags/v&sheng-fingerprint-version;.tar.gz">
+<!ENTITY sheng-libfprint-version "1.94.10">
+<!ENTITY sheng-libfprint-url "https://gitlab.freedesktop.org/libfprint/libfprint/-/archive/v&sheng-libfprint-version;/libfprint-v&sheng-libfprint-version;.tar.gz">
+
+<!ENTITY sheng-mipps-auth-version "0.21">
+<!ENTITY sheng-mipps-auth-url "https://github.com/ianchb/xiaomi-mipps-auth/archive/refs/tags/&sheng-mipps-auth-version;.tar.gz">
+
+<!ENTITY sheng-charger-mode-version "0.20">
+<!ENTITY sheng-charger-mode-url "https://github.com/ianchb/xiaomi-charger-mode/archive/refs/tags/&sheng-charger-mode-version;.tar.gz">
+
+<!ENTITY sheng-pen-status-version "0.2.3">
+<!ENTITY sheng-pen-status-url "https://github.com/ianchb/xiaomi-pen-status/archive/refs/tags/v&sheng-pen-status-version;.tar.gz">
+
+<!ENTITY sheng-iris-commit "0bf39a031d1860c526dd4e6523e9d5ea7180a50b">
+<!ENTITY sheng-iris-url "https://github.com/FFT-infra/qualcomm-iris-vaapi/archive/&sheng-iris-commit;.tar.gz">
+
+<!ENTITY sheng-uboot-url "https://github.com/SushyDev/u-boot/archive/refs/heads/xiaomi-sheng.tar.gz">
+<!ENTITY sheng-packages-url "https://github.com/GhfunNiHe/sheng-fedora-packages/archive/refs/heads/main.tar.gz">
+<!ENTITY mkbootimg-version "AOSP main">
+<!ENTITY mkbootimg-size "49 KB">
+<!ENTITY mkbootimg-home "https://android.googlesource.com/platform/system/tools/mkbootimg/">
+<!ENTITY mkbootimg-url "https://android.googlesource.com/platform/system/tools/mkbootimg/+archive/refs/heads/main.tar.gz">
+
+<!-- Patches hosted in this repository.  Raw URLs are used by wget-list;
+     blob URLs are used for reading. -->
+<!ENTITY sheng-abl-patch-url "https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/prefer-abl-memory-layout.patch">
+<!ENTITY sheng-abl-patch-md5 "8571822228e0e1b5332e4ccdf2baf566">
+<!ENTITY sheng-backlight-patch-url "https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/xiaomi-sheng-keyboard-backlight-pr1.patch">
+<!ENTITY sheng-backlight-patch-md5 "867deba9f77a65a82aa74cb6570b513c">

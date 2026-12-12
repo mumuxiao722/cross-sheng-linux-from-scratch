@@ -265,7 +265,7 @@ cd       build</userinput></screen>
             Upgrade the kernel and reboot if it's older than &min-kernel;
             (check the current version with <command>uname -r</command>)
             or if you want to upgrade it anyway, following
-            <xref linkend='ch-bootable-kernel' role='.'/>
+            <xref linkend='chapter-sheng-kernel' role='.'/>
           </para>
         </listitem>
 

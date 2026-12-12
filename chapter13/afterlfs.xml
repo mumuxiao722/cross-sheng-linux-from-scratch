@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+   "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="afterlfs">
+  <?dbhtml filename="afterlfs.html"?>
+
+  <title>Getting Started After LFS</title>
+
+  <note id="sheng-afterlfs">
+    <para>This fork for the Xiaomi Pad 6S Pro (sheng) puts the sheng-specific
+    kernel, device packages and flash procedure earlier, in
+    <xref linkend="chapter-sheng-intro"/>.  The bootable system is produced by
+    <xref linkend="chapter-sheng-boot"/>, not by GRUB.</para>
+  </note>
+
+  <sect2>
+    <title>Installing More Software</title>
+
+    <para>Now that LFS is complete, additional software can be built from the
+    <ulink url="&blfs-book;">BLFS book</ulink>.  The sheng chapters already
+    link to the BLFS pages needed by the device packages.  Install only what
+    you need.</para>
+  </sect2>
+
+  <sect2>
+    <title>Working Remotely</title>
+
+    <para>For a headless or serial-console setup, install
+    <ulink url="&blfs-book;postlfs/openssh.html">OpenSSH</ulink> and use
+    <command>ssh</command> and <command>scp</command> from another machine.
+    This avoids depending on a working display or on-screen keyboard while
+    bringing up the device.</para>
+  </sect2>
+</sect1>

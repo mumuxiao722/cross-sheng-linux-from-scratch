@@ -237,4 +237,20 @@ EOF
 bash version-check.sh</userinput></screen>
 
  </sect2>
+
+  <sect2 id="ch-partitioning-sheng-hostreqs">
+    <title>Additional Requirements for Sheng</title>
+
+    <para>The Xiaomi Pad 6S Pro target is ARM64.  The base host requirements
+    above are still needed, but the build also needs an ARM64 environment.
+    The recommended options are an ARM64 host, QEMU user emulation with
+    <filename>binfmt_misc</filename>, or a carefully configured cross build.
+    See <xref linkend="ch-sheng-host"/>.</para>
+
+    <para>The sheng kernel is built with the same GCC toolchain as the rest of
+    the book, and the device packages need libraries such as GLib, libqmi and
+    polkit.  These are not part of the host requirements for a generic LFS
+    build; install them from BLFS where a link is given in the relevant
+    chapter.</para>
+  </sect2>
 </sect1>

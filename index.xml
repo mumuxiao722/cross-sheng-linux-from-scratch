@@ -40,13 +40,25 @@
 <?dbhtml filename="part4.html"?>
 <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="chapter08/chapter08.xml"/>
 <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="chapter09/chapter09.xml"/>
+</part>
+
+<part id="part-sheng">
+<title>Building the Sheng System (Experimental)</title>
+<?dbhtml filename="part-sheng.html"?>
 <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="chapter10/chapter10.xml"/>
 <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="chapter11/chapter11.xml"/>
 </part>
 
-<part id="part5">
+<part id="part-bootable">
+<title>Making the LFS System Bootable and Finalizing</title>
+<?dbhtml filename="part-bootable.html"?>
+<xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="chapter12/chapter12.xml"/>
+<xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="chapter13/chapter13.xml"/>
+</part>
+
+<part id="part6">
 <title>Appendices</title>
-<?dbhtml filename="part5.html"?>
+<?dbhtml filename="part6.html"?>
 <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="appendices/acronymlist.xml"/>
 <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="appendices/acknowledgments.xml"/>
 <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="appendices/dependencies.xml"/>

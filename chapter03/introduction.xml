@@ -80,7 +80,7 @@
   </itemizedlist>
 
   <para>To download all of the packages and patches by using
-  <ulink url="../&wget-list;">&wget-list;</ulink>
+  <ulink url="https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/wget-list-systemd">&wget-list;</ulink>
   as an input to the <command>wget</command> command, use:</para>
 
 <screen role="nodump"><userinput>wget --input-file=&wget-list; --continue --directory-prefix=$LFS/sources</userinput></screen>
@@ -94,7 +94,7 @@
   </para></note>
 -->
   <para>Additionally, starting with LFS-7.0, there is a separate file,
-  <ulink url="../md5sums">md5sums</ulink>, which can be used to verify that all
+  <ulink url="https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/md5sums">md5sums</ulink>, which can be used to verify that all
   the correct packages are available before proceeding.  Place that file in
   <filename class="directory">$LFS/sources</filename> and run:</para>
 
@@ -114,5 +114,96 @@ popd</userinput></screen>
   avoid this issue:</para>
 
 <screen role="nodump"><userinput>chown root:root $LFS/sources/*</userinput></screen>
+
+  <sect2 id="ch-materials-sheng-sources">
+    <title>Sheng Source Links</title>
+
+    <para>If you are building for the Xiaomi Pad 6S Pro (sheng), the
+    following sources are added to <filename>wget-list-systemd</filename> by
+    this fork.  They are not part of the generic LFS package list.  The
+    patches are hosted in this repository and are downloaded from the raw
+    GitHub URLs below.  The Linux kernel and mkbootimg sources are in the main
+    package list, <xref linkend="ch-materials-packages"/>.</para>
+
+    <variablelist>
+      <varlistentry>
+        <term>Device firmware</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-firmware-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>sheng-fedora-packages (data-only packages)</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-packages-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>libssc</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-libssc-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>iio-sensor-proxy</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-iio-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>sheng-devauth</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-devauth-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>xiaomi-sheng-thp</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-thp-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>xiaomi-sheng-keyboard-helper</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-keyboard-helper-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>xiaomi-sheng-keyboard-backlight</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-keyboard-backlight-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>xiaomi-pen-status</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-pen-status-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>xiaomi-sheng-fingerprint</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-fingerprint-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>libfprint (private fingerprint build)</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-libfprint-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>xiaomi-mipps-auth</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-mipps-auth-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>xiaomi-charger-mode</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-charger-mode-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>libva-v4l2-iris</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-iris-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>U-Boot (xiaomi-sheng)</term>
+        <listitem><para>Download: <ulink role="nomd5" url="&sheng-uboot-url;"/></para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>prefer-abl-memory-layout.patch</term>
+        <listitem>
+          <para>Download: <ulink url="&sheng-abl-patch-url;"/></para>
+          <para>MD5 sum: <literal>&sheng-abl-patch-md5;</literal></para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>xiaomi-sheng-keyboard-backlight-pr1.patch</term>
+        <listitem>
+          <para>Download: <ulink url="&sheng-backlight-patch-url;"/></para>
+          <para>MD5 sum: <literal>&sheng-backlight-patch-md5;</literal></para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+
+    <para>External libraries are not listed here; the sheng chapters link to
+    their BLFS pages when one exists.</para>
+  </sect2>
 
 </sect1>

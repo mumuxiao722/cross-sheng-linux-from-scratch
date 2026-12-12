@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-devauth">
+  <?dbhtml filename="devauth.html"?>
+
+  <title>Sheng-devauth</title>
+
+  <para>This daemon authenticates the Xiaomi keyboard cover together with the
+  kernel driver and the QTEE supplicant.</para>
+
+  <para>It expects <filename>qteesupplicant</filename> from the fingerprint
+  package installed earlier.</para>
+
+<screen><userinput>tar -xf sheng_devauth-main.tar.gz
+cd sheng_devauth-main
+make
+
+install -Dm755 xiaomi_devauth /usr/bin/xiaomi_devauth
+install -d /usr/lib/systemd/system/sheng-devauth.service.d
+
+cat &gt; /usr/lib/systemd/system/sheng-devauth.service &lt;&lt; "EOF"
+[Unit]
+Description=Xiaomi DevAuth Service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/xiaomi_devauth
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=sysinit.target
+EOF
+
+cat &gt; /usr/lib/systemd/system/sheng-devauth.service.d/qtee.conf &lt;&lt; "EOF"
+[Unit]
+Requires=qteesupplicant.service
+After=qteesupplicant.service
+EOF</userinput></screen>
+
+  <para>The QTEE supplicant is installed by
+  <xref linkend="ch-sheng-device-fingerprint"/>.  If you skip the fingerprint
+  package, the dependency above will fail; either install the supplicant or
+  remove the drop-in.</para>
+</sect1>

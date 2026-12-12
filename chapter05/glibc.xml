@@ -65,6 +65,11 @@ esac</userinput></screen>
         url='&man;ln.1'>ln(1)</ulink> before reporting what may appear to be
         an error.
       </para>
+
+      <para>For the sheng target (<literal>aarch64-lfs-linux-gnu</literal>),
+      no case matches and the command does nothing.  There is no
+      <filename class="directory">/lib64</filename> compatibility symlink on
+      ARM64.</para>
     </note>
 
     <para>Some of the Glibc programs use the non-FHS-compliant

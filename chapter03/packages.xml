@@ -314,15 +314,6 @@
     </varlistentry>
 
     <varlistentry>
-      <term>GRUB (&grub-version;) - <token>&grub-size;</token>:</term>
-      <listitem>
-        <para>Home page: <ulink url="&grub-home;"/></para>
-        <para>Download: <ulink url="&grub-url;"/></para>
-        <para>MD5 sum: <literal>&grub-md5;</literal></para>
-      </listitem>
-    </varlistentry>
-
-    <varlistentry>
       <term>Gzip (&gzip-version;) - <token>&gzip-size;</token>:</term>
       <listitem>
         <para>Home page: <ulink url="&gzip-home;"/></para>
@@ -458,24 +449,17 @@
     </varlistentry>
 
     <varlistentry>
-      <term>Linux (&linux-version;) - <token>&linux-size;</token>:</term>
+      <term>Linux kernel for sheng (sm8550-mainline &linux-version;) - <token>&linux-size;</token>:</term>
       <listitem>
         <para>Home page: <ulink url="&linux-home;"/></para>
-        <para>Download: <ulink url="&linux-url;"/></para>
-        <para>MD5 sum: <literal>&linux-md5;</literal></para>
+        <para>Download: <ulink role="nomd5" url="&linux-url;"/></para>
 
         <note>
-          <para>The Linux kernel is updated quite frequently, many times due to
-          discoveries of security vulnerabilities.  The latest available
-          <!--&linux-major-version;.&linux-minor-version;.x--> stable kernel
-          version <!--should--> may be
-          used, unless the errata page says otherwise.</para>
-
-          <para>For users with limited speed or expensive bandwidth who wish to
-          update the Linux kernel, a baseline version of the package and
-          patches can be downloaded separately.  This may save some time or
-          cost for a subsequent patch level upgrade within a minor release.
-          </para>
+          <para>This fork uses the <application>sm8550-mainline</application>
+          tree for both the API headers and the sheng kernel.  Use the tag
+          matching <envar>linux-version</envar>; the sheng kernel chapter also
+          provides a reference configuration from
+          <ulink url="https://github.com/ianchb/debian-sheng/blob/master/sm8550.config">debian-sheng</ulink>.</para>
         </note>
       </listitem>
     </varlistentry>
@@ -873,7 +857,23 @@
       </listitem>
     </varlistentry>
 
-  </variablelist>
+  
+    <varlistentry>
+      <term>mkbootimg (&mkbootimg-version;) - <token>&mkbootimg-size;</token>:</term>
+      <listitem>
+        <para>Home page: <ulink url="&mkbootimg-home;"/></para>
+        <para>Download: <ulink role="nomd5" url="&mkbootimg-url;"/></para>
+        <note>
+          <para>The upstream AOSP script is installed as
+          <filename>/usr/bin/mkbootimg</filename> with its
+          <filename>gki</filename> helper in Python's
+          <filename>site-packages</filename>.  Both the kernel
+          <filename>boot.img</filename> and the U-Boot image are packed with
+          it.  See <xref linkend="chapter-sheng-boot-image"/>.</para>
+        </note>
+      </listitem>
+    </varlistentry>
+</variablelist>
 
   <para>Total size of these packages: about <returnvalue/></para>
 

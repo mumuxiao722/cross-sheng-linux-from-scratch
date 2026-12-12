@@ -1218,45 +1218,6 @@
         </seglistitem>
       </segmentedlist>
 
-<!-- Begin GRUB dependency info -->
-  <bridgehead renderas="sect2" id="grub-dep">GRUB</bridgehead>
-
-      <segmentedlist id="grub-depends">
-        <segtitle>&dependencies;</segtitle>
-        <seglistitem>
-          <seg>Bash, Binutils, Bison, Coreutils, Diffutils, GCC, Gettext, Glibc,
-          Grep, Make, Ncurses, Sed, Texinfo, and Xz</seg>
-        </seglistitem>
-      </segmentedlist>
-
-      <segmentedlist id="grub-rundeps">
-        <segtitle>&runtime;</segtitle>
-        <seglistitem>
-          <seg>Bash, GCC, Gettext, Glibc, Xz, and Sed</seg>
-        </seglistitem>
-      </segmentedlist>
-
-      <segmentedlist id="grub-testdeps">
-        <segtitle>&testsuites;</segtitle>
-        <seglistitem>
-          <seg>None</seg>
-        </seglistitem>
-      </segmentedlist>
-
-      <segmentedlist id="grub-before">
-        <segtitle>&before;</segtitle>
-        <seglistitem>
-          <seg>None</seg>
-        </seglistitem>
-      </segmentedlist>
-
-      <segmentedlist id="grub-optdeps">
-        <segtitle>&external;</segtitle>
-        <seglistitem>
-          <seg>None</seg>
-        </seglistitem>
-      </segmentedlist>
-
 <!-- Begin Gzip dependency info -->
   <bridgehead renderas="sect2" id="gzip-dep">Gzip</bridgehead>
 
@@ -2323,7 +2284,7 @@
       <segmentedlist id="ncurses-before">
         <segtitle>&before;</segtitle>
         <seglistitem>
-          <seg>Bash, GRUB, Inetutils, Less, Procps-ng, Psmisc, Readline,
+          <seg>Bash, Inetutils, Less, Procps-ng, Psmisc, Readline,
           Texinfo, Util-linux, and Vim</seg>
         </seglistitem>
       </segmentedlist>
@@ -3412,7 +3373,7 @@
       <segmentedlist id="xz-before">
         <segtitle>&before;</segtitle>
         <seglistitem>
-          <seg>File, GRUB, Kmod, Libelf, Man-DB, and &systemd-udev;</seg>
+          <seg>File, Kmod, Libelf, Man-DB, and &systemd-udev;</seg>
         </seglistitem>
       </segmentedlist>
 

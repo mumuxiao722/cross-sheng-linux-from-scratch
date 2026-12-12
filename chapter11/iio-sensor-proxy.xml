@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-iio">
+  <?dbhtml filename="iio-sensor-proxy.html"?>
+
+  <title>Iio-sensor-proxy-&sheng-iio-version;</title>
+
+  <para>This is the upstream IIO sensor proxy, built with Qualcomm Sensor Core support through
+  <application>libssc</application>.  The stock distribution build usually
+  lacks SSC support, so it is built here instead of being taken from the
+  distribution.</para>
+
+  <para>Required:
+  <ulink url="&blfs-sheng-book;general/glib2.html">GLib</ulink>,
+  <ulink url="&blfs-sheng-book;general/libgudev.html">libgudev</ulink>,
+  <ulink url="&blfs-sheng-book;postlfs/polkit.html">polkit</ulink>.</para>
+
+  <para>The Pocketblue COPR spec is the packaging reference for the SSC
+  build, including its pinned commit and patch:
+  <ulink url="https://download.copr.fedorainfracloud.org/results/pocketblue/common/fedora-44-aarch64/10291748-iio-sensor-proxy/iio-sensor-proxy.spec">
+  iio-sensor-proxy.spec</ulink>.</para>
+
+<screen><userinput>tar -xf iio-sensor-proxy-&sheng-iio-version;.tar.gz
+cd iio-sensor-proxy-&sheng-iio-version;
+
+mkdir -v build
+cd    build
+meson setup ..                    \
+      --prefix=/usr               \
+      --buildtype=release         \
+      -D gtk_doc=false            \
+      -D gtk-tests=false          \
+      -D ssc-support=enabled
+ninja
+ninja install</userinput></screen>
+
+  <para>This installs <command>monitor-sensor</command>, the
+  <filename>/usr/libexec/iio-sensor-proxy</filename> daemon, its systemd
+  service, udev rules, the D-Bus policy and the polkit action.  Enable the
+  service in <xref linkend="chapter-sheng-boot-services"/>.</para>
+
+  <para>Verify that the binary actually links libssc.  If it does not, the
+  SSC support was silently disabled:</para>
+
+<screen><userinput>ldd /usr/libexec/iio-sensor-proxy | grep libssc</userinput></screen>
+</sect1>

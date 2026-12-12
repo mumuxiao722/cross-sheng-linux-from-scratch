@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-iris">
+  <?dbhtml filename="iris.html"?>
+
+  <title>Libva-v4l2-iris</title>
+
+  <para>This is the VA-API backend for the Qualcomm Iris V4L2 stateful video
+  decoder and encoder on SM8550.  It installs the driver under
+  <filename class="directory">/usr/lib/dri</filename>, with
+  <filename>msm_drv_video.so</filename> and
+  <filename>qcom_drv_video.so</filename> aliases.</para>
+
+  <para>Required: <ulink url="&blfs-sheng-book;x/libdrm.html">libdrm</ulink>,
+  <ulink url="&blfs-sheng-book;multimedia/libva.html">libva</ulink>,
+  <ulink url="&blfs-sheng-book;x/mesa.html">Mesa</ulink> (EGL, GLESv2, GBM
+  and Vulkan) and
+  <ulink url="&blfs-sheng-book;multimedia/v4l-utils.html">v4l-utils</ulink>.</para>
+
+<screen><userinput>tar -xf qualcomm-iris-vaapi-&sheng-iris-commit;.tar.gz
+cd qualcomm-iris-vaapi-&sheng-iris-commit;
+
+mkdir -v build
+cd    build
+meson setup --prefix=/usr --buildtype=release ..
+ninja v4l2_drv_video
+
+cd ..
+DESTDIR=/ \
+IRIS_INSTALL_PREFIX=/usr \
+IRIS_VA_DRIVER_DIR=/usr/lib/dri \
+IRIS_SOURCE_COMMIT=&sheng-iris-commit; \
+sh scripts/install-system.sh build</userinput></screen>
+
+  <para>The install script also consumes
+  <envar>IRIS_TRACKED_SOURCE_SHA256</envar> and
+  <envar>IRIS_SOURCE_DIRTY</envar> when it writes the install manifest.  Use
+  the values from the RPM spec; the driver works without the manifest, but
+  <command>iris-verify</command> will complain if it is missing or stale.</para>
+
+  <para>The upstream install script also installs diagnostics
+  (<command>iris-device-check</command>, <command>iris-verify</command>) and
+  a manifest that records the source commit.  Keep the manifest with the
+  installed driver; it is used to detect a polluted build tree.</para>
+</sect1>

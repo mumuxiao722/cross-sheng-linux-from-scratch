@@ -67,11 +67,20 @@
   full LFS system is built.</para>
 
   <para>To finish the installation, the basic system configuration is set up in
-  <xref linkend="chapter-config"/>, and the kernel and boot loader are created
-  in <xref linkend="chapter-bootable"/>. <xref linkend="chapter-finalizing"/>
+  <xref linkend="chapter-config"/>, and the kernel and boot image are created
+  in <xref linkend="chapter-sheng-boot"/>. <xref linkend="chapter-finalizing"/>
   contains information on continuing the LFS experience beyond this book.
   After the steps in this chapter have been implemented, the computer is
   ready to boot into the new LFS system.</para>
+
+  <note id="sheng-how">
+    <para>For the Xiaomi Pad 6S Pro (sheng) target of this fork, the kernel and
+    boot loader step is different: there is no GRUB.  After the base system is
+    built, continue with <xref linkend="chapter-sheng-intro"/>.  That part adds
+    the BLFS prerequisites, the sheng device packages, the sheng kernel and a
+    <filename>boot.img</filename> or U-Boot boot chain, then explains how to
+    flash the result.</para>
+  </note>
 
   <para>This is the process in a nutshell. Detailed information on each
   step is presented in the following chapters.

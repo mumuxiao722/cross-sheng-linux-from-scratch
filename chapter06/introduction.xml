@@ -28,4 +28,11 @@
   class="username">lfs</systemitem>, with the environment as described in
   <xref linkend="ch-preps-settingenviron" role='.'/></para>
 
+  <note id="sheng-temp-tools-intro">
+    <para>This fork targets the Xiaomi Pad 6S Pro (sheng), so GRUB is not part
+    of the build.  The temporary system is booted with a sheng
+    <filename>boot.img</filename> or U-Boot; see
+    <xref linkend="chapter-sheng-boot-image"/>.</para>
+  </note>
+
 </sect1>

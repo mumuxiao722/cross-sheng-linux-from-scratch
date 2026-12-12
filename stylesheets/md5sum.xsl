@@ -18,6 +18,8 @@
     <xsl:if test="(contains( @url, '.tar.' ) or
                    contains( @url, '.tgz'  ) or
                    contains( @url, '.patch') ) and
+                   not( @role = 'nodump' ) and
+                   not( @role = 'nomd5' ) and
                    not( ancestor-or-self::*/@condition = 'pdf' )" >
       <!-- Get the md5sum -->
       <xsl:value-of select="../../para/literal"/>

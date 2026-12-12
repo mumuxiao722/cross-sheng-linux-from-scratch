@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="chapter-sheng-boot-image">
+  <?dbhtml filename="bootimage.html"?>
+
+  <title>Packing boot.img</title>
+
+
+  <note>
+    <para>This is the non-U-Boot path.  If you use U-Boot, skip this
+    section and continue with <xref linkend="chapter-sheng-uboot"/>.</para>
+  </note>
+
+  <para>The Android bootloader expects an Android boot image.  The sheng
+  kernel is packed with the <command>mkbootimg</command> installed in
+  <xref linkend="chapter-sheng-mkbootimg"/>.  It takes the compressed kernel
+  with the device tree appended:</para>
+
+<screen><userinput>cd /boot
+cat Image.gz sm8550-xiaomi-sheng-*.dtb &gt; Image.gz-dtb_sheng
+
+mkbootimg \
+    --kernel Image.gz-dtb_sheng \
+    --cmdline "root=PARTLABEL=linux rootwait rw \
+lsm=landlock,lockdown,yama,loadpin,safesetid,ipe,bpf" \
+    --base 0x00000000 \
+    --kernel_offset 0x00008000 \
+    --tags_offset 0x01e00000 \
+    --pagesize 4096 \
+    --id \
+    -o boot.img</userinput></screen>
+
+  <para>Use <literal>root=PARTLABEL=userdata</literal> for a single-boot
+  installation that replaces Android.  Use
+  <literal>root=PARTLABEL=linux</literal> for a dual-boot installation that
+  keeps Android in <literal>userdata</literal>.</para>
+
+  <para>Keep a copy of the working <filename>boot.img</filename>.  A boot
+  image with the wrong partition label or the wrong device tree will fail
+  before the root filesystem is mounted, and recovery requires fastboot.</para>
+
+</sect1>

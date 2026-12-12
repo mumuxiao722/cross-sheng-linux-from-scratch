@@ -65,6 +65,10 @@
     <itemizedlist>
       <listitem>
         <para>You must boot the temporary system on the target machine.</para>
+        <para>For the Xiaomi Pad 6S Pro (sheng), this means packing the
+        preliminary sheng kernel into a <filename>boot.img</filename> and
+        flashing it, or booting the existing sheng image.  See
+        <xref linkend="chapter-sheng-boot-image"/>.</para>
       </listitem>
 
       <listitem>

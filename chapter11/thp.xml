@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-thp">
+  <?dbhtml filename="thp.html"?>
+
+  <title>Xiaomi-sheng-thp-&sheng-thp-version;</title>
+
+  <para>The Touch Host Processor daemon reads raw Novatek frames from the kernel and
+  creates standard Linux input devices through <filename>uinput</filename>.</para>
+
+  <para>Required: <ulink url="&blfs-sheng-book;general/glib2.html">GLib</ulink>
+  and <ulink url="&blfs-sheng-book;general/bluez.html">BlueZ</ulink>
+  development headers.</para>
+
+<screen><userinput>tar -xf xiaomi-sheng-thp-&sheng-thp-version;.tar.gz
+cd xiaomi-sheng-thp-&sheng-thp-version;
+
+export PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/share/pkgconfig
+make
+make install PREFIX=/usr LIBEXECDIR=/usr/libexec/xiaomi-sheng-thp</userinput></screen>
+
+  <para>The service is installed by the upstream Makefile.  Enable it in
+  <xref linkend="chapter-sheng-boot-services"/>.</para>
+</sect1>

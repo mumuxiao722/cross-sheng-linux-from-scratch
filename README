@@ -1,5 +1,13 @@
 LFS Book README
 
+This fork additionally documents an experimental Xiaomi Pad 6S Pro (sheng)
+port.  See README.md (English) or README_CN.md (Chinese), and chapters 10-13 of
+the generated book.  The sheng port is source-built: only closed vendor blobs
+(device firmware and the fingerprint QTEE runtime) may be non-source.  U-Boot patches are in the
+repository root; mkbootimg is the unmodified upstream AOSP tool and is
+installed into /usr/bin during the build.  The build instructions below are
+still the upstream LFS ones.
+
 This document is meant to instruct the user on how to convert the book's XML
 source to other formats (e.g. HTML, PDF, PS and TXT).  First, if you have not
 already done so, please read the INSTALL file for instructions on how to install
