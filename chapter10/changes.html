@@ -1,0 +1,36 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>10.3. How This Fork Differs from CLFS</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 10. The Sheng Platform (Experimental)</h3><ul><li class="prev"><a accesskey="p" href="hardware.html" title="Hardware Overview">Prev</a><p>Hardware Overview</p></li><li class="next"><a accesskey="n" href="host.html" title="Host and Build Environment">Next</a><p>Host and Build Environment</p></li><li class="up"><a accesskey="u" href="chapter10.html" title="Chapter 10. The Sheng Platform (Experimental)">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-sheng-changes" name="ch-sheng-changes"></a>10.3. How This Fork Differs from CLFS</h1><div class="sect1" lang="en" xml:lang="en"><p>Chapters 1 to 9 are the base CLFS build.  They produce a
+  generic ARM64 LFS system if, and only if, the target architecture and the
+  cross toolchain are adjusted.  The differences below are the ones that
+  matter for sheng.</p><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">10.3.1. Target Architecture</h2><p>Every cross tool and every package must be built for
+    <code class="literal">aarch64</code>.  In <a class="xref" href="../chapter04/settingenvironment.html" title="4.4. Setting Up the Environment">Section 4.4, “Setting Up the Environment”</a>
+    the target triplet must be:</p><pre class="userinput"><kbd class="command">LFS_TGT=aarch64-lfs-linux-gnu</kbd></pre><p>The kernel architecture name is <code class="literal">arm64</code> (not
+    <code class="literal">aarch64</code>):</p><pre class="userinput"><kbd class="command">ARCH=arm64 CROSS_COMPILE=$LFS_TGT-</kbd></pre><p>An ARM64 system has no <code class="filename">/lib64</code>
+    compatibility symlink like x86_64.  Ignore the x86_64-specific snippets in
+    the earlier chapters; they do not apply.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">10.3.2. Kernel</h2><p>The generic LFS kernel is not used.  sheng needs the
+    <span class="application">sm8550-mainline</span> tree with the sheng device
+    tree, the SM8550 configuration fragment, the Iris media patches and the
+    mainline firmware.  The kernel is built with GCC.  See
+    <a class="xref" href="../chapter12/kernel.html" title="12.3. Linux-7.3.4-SM8550">Section 12.3, “Linux-7.3.4-SM8550”</a>.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">10.3.3. Boot Loader</h2><p>GRUB is not used.  The boot process is either a
+    <code class="filename">boot.img</code> packed by a small Android-compatible tool,
+    or a U-Boot image built from source and packed the same way.  U-Boot is
+    not taken from a prebuilt release: the source tree and both patches are
+    used, and the image is packed with the upstream AOSP
+    <span class="command"><strong>mkbootimg</strong></span>.  See
+    <a class="xref" href="../chapter12/chapter12.html" title="Chapter 12. Making the LFS System Bootable">Chapter 12</a> and
+    <a class="xref" href="../chapter12/uboot.html" title="12.6. Building U-Boot from Source">Section 12.6, “Building U-Boot from Source”</a>.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2"><a id="ch-sheng-source-policy" name="ch-sheng-source-policy"></a>10.3.4. Source-Build Policy</h2><p>Every software component is built from source.  The only exceptions
+    are closed vendor blobs: the device firmware package, and the QTEE
+    supplicant/listener binaries in the fingerprint package.  Everything else,
+    including the kernel, U-Boot, device helpers and the patched libfprint, is
+    compiled from source.  Do not substitute prebuilt kernel, U-Boot, rootfs
+    or device-package images for the instructions in this part.</p><p>The patches referenced by the book live in the root of this
+    repository and are linked from the text through GitHub.  They are not
+    hidden build inputs.  The image packer is the unmodified upstream AOSP
+    <span class="command"><strong>mkbootimg</strong></span>; it is not vendored here.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">10.3.5. Extra Packages</h2><p>The base LFS system does not contain GLib, QMI, ALSA, Mesa or the
+    other libraries the device packages need.  They come from BLFS; each
+    sheng package section links to the relevant BLFS page when one exists.
+    There is no separate BLFS package chapter in this fork.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">10.3.6. Root Filesystem and Flashing</h2><p>A normal LFS install writes to a disk and uses GRUB.  This fork does
+    not.  sheng installs into an ext4 filesystem that is then flashed with
+    <span class="command"><strong>fastboot</strong></span>, or built as an image file first.  The root
+    filesystem is selected by partition label, and the filesystem is grown on
+    first boot with <code class="literal">x-systemd.growfs</code>.  See
+    <a class="xref" href="../chapter12/chapter12.html" title="Chapter 12. Making the LFS System Bootable">Chapter 12</a>.</p></div></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="hardware.html" title="Hardware Overview">Prev</a><p>Hardware Overview</p></li><li class="next"><a accesskey="n" href="host.html" title="Host and Build Environment">Next</a><p>Host and Build Environment</p></li><li class="up"><a accesskey="u" href="chapter10.html" title="Chapter 10. The Sheng Platform (Experimental)">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

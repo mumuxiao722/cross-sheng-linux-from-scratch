@@ -1,0 +1,71 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>6.20. Linux-7.3.4</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 6. Cross Compiling Temporary Tools</h3><ul><li class="prev"><a accesskey="p" href="util-linux.html" title="Programs from Util-linux-2.41.1">Prev</a><p>Programs from Util-linux-2.41.1</p></li><li class="next"><a accesskey="n" href="../chapter07/chapter07.html" title="Booting the Target System and Building Additional Temporary Tools">Next</a><p>Booting the Target System and Building Additional Temporary Tools</p></li><li class="up"><a accesskey="u" href="chapter06.html" title="Chapter 6. Cross Compiling Temporary Tools">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-tools-kernel" name="ch-tools-kernel"></a>6.20. Linux-7.3.4</h1><div class="wrap" lang="en" xml:lang="en"><div class="admon warning"><img alt="[Warning]" src="../images/warning.png" /><h3>Warning</h3><p>The temporary kernel for the Xiaomi Pad 6S Pro (sheng) target must
+    be built for <code class="literal">arm64</code> and packed into a
+    <code class="filename">boot.img</code> before the temporary system can boot on the
+    device.  This page builds a generic kernel and writes it to
+    <code class="filename">$LFS/boot/vmlinuz</code>; that is not enough for sheng.</p><p>Before booting the temporary system, build a preliminary sheng
+    kernel on the <span class="emphasis"><em>host</em></span> with the host's GCC cross
+    toolchain, using the sources and configuration from
+    <a class="xref" href="../chapter12/kernel.html" title="12.3. Linux-7.3.4-SM8550">Section 12.3, “Linux-7.3.4-SM8550”</a>, then pack it with
+    <a class="xref" href="../chapter12/bootimage.html" title="12.5. Packing boot.img">Section 12.5, “Packing boot.img”</a>.  The target-side rebuild in
+    <a class="xref" href="../chapter12/chapter12.html" title="Chapter 12. Making the LFS System Bootable">Chapter 12</a> can be done later.  If you already
+    have a known-good sheng <code class="filename">boot.img</code>, it can be used to
+    bootstrap the temporary system as well.</p></div><div class="package" lang="en" xml:lang="en"><p>The Linux package contains the Linux kernel.</p><div class="segmentedlist"><div class="seglistitem"><div class="seg"><strong class="segtitle">Approximate build time: </strong><span class="segbody">0.4 SBU</span></div><div class="seg"><strong class="segtitle">Required disk space: </strong><span class="segbody">1.7 GB</span></div></div></div></div><div class="installation" lang="en" xml:lang="en"><h2 class="sect2">6.20.1. Installation of the kernel</h2><p>Building the kernel involves a few steps—configuration,
+    compilation, and installation. Read the <code class="filename">README</code> file
+    in the kernel source tree for alternative methods to the way this book
+    configures the kernel.</p><p>Prepare for compilation by running the following command:</p><pre class="userinput"><kbd class="command">make mrproper</kbd></pre><p>This ensures that the kernel tree is absolutely clean. The
+    kernel team recommends that this command be issued prior to each
+    kernel compilation. Do not rely on the source tree being clean after
+    un-tarring.</p><p>There are several ways to configure the kernel options. Usually,
+    This is done through a menu-driven interface, for example:</p><pre class="userinput"><kbd class="command">make ARCH=<em class="replaceable"><code>arm64</code></em> CROSS_COMPILE=$LFS_TGT- menuconfig</kbd></pre><div class="variablelist"><p class="title"><strong>The meaning of make environment variables:</strong></p><dl class="variablelist"><dt><span class="term"><span class="command"><strong>ARCH=arm64</strong></span></span></dt><dd><p>Configure the kernel for running on the target machine.
+          The default in this fork is <code class="literal">arm64</code> for the
+          Xiaomi Pad 6S Pro.  Replace <em class="replaceable"><code>arm64</code></em> with a
+          value suitable for another target.</p></dd><dt><span class="term"><span class="command"><strong>CROSS_COMPILE=$LFS_TGT-</strong></span></span></dt><dd><p>Build the kernel with Binutils and GCC built in
+          <a class="xref" href="../chapter05/chapter05.html" title="Chapter 5. Compiling a Cross-Toolchain">Chapter 5</a>.</p></dd><dt><span class="term"><span class="command"><strong>menuconfig</strong></span></span></dt><dd><p>This launches an ncurses menu-driven interface. For other
+          (graphical) interfaces, type <span class="command"><strong>make help</strong></span>.</p></dd><dt><span class="term">(optional) <em class="parameter"><code>LANG=&lt;host_LANG_value&gt; LC_ALL=</code></em></span></dt><dd><p>This establishes the locale setting to the one used on the
+          host.  This may be needed for a proper menuconfig ncurses interface
+          line drawing on a UTF-8 linux text console.</p><p>If used, be sure to replace
+          <em class="replaceable"><code>&lt;host_LANG_value&gt;</code></em> by the value of
+          the <code class="envar">$LANG</code> variable from your host.  You can
+          alternatively use instead the host's value of <code class="envar">$LC_ALL</code>
+          or <code class="envar">$LC_CTYPE</code>.</p></dd></dl></div><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>A good starting place for setting up the kernel configuration is to
+      run <span class="command"><strong>make ARCH=arm64 CROSS_COMPILE=$LFS_TGT- defconfig</strong></span>. This will set the base
+      configuration to a good state that takes your target system architecture
+      into account.</p></div><p>Read <a class="xref" href="../chapter12/kernel.html" title="12.3. Linux-7.3.4-SM8550">Section 12.3, “Linux-7.3.4-SM8550”</a> for more information
+      about kernel configuration.  You should enable or disable some kernel
+      configuration options now:</p><div class="variablelist"><p class="title"><strong>Kernel configuration options and explanation:</strong></p><dl class="variablelist"><dt><span class="term">Set <em class="parameter"><code>CONFIG_MODULES=n</code></em></span></dt><dd><p>Modular kernel needs <span class="command"><strong>modprobe</strong></span> tool from
+          <span class="application">Kmod</span> to load modules, which is not
+          installed in the temporary system.</p></dd><dt><span class="term">Set <em class="parameter"><code>CONFIG_EXTRA_FIRMWARE="<em class="replaceable"><code>a.bin b.bin</code></em>"</code></em></span></dt><dd><p>Build firmware blobs into the kernel.  Some drivers may
+          require the firmwares to be in-kernel if the driver is not built
+          as module.</p><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>
+              The kernel binaries with third-party blobs are not
+              distributable.  If you distribute such a kernel binary to
+              others, you may violate GPL.  It's recommended to remove the
+              temporary kernel image after you've successfully boot your LFS
+              system with the new kernel image, which will be installed in
+              <a class="xref" href="../chapter12/kernel.html" title="12.3. Linux-7.3.4-SM8550">Section 12.3, “Linux-7.3.4-SM8550”</a>.
+            </p></div></dd><dt><span class="term">Set <em class="parameter"><code>CONFIG_EXTRA_FIRMWARE_DIR="<em class="replaceable"><code>$LFS</code></em>/lib/firmware"</code></em></span></dt><dd><p>The building system will search
+          <code class="filename">/lib/firmware</code> for firmware
+          blobs in <em class="parameter"><code>CONFIG_EXTRA_FIRMWARE</code></em>.  Note that
+          you'll need to install the needed firmwares into
+          <code class="filename">$LFS/lib/firmware</code> first,
+          and manually replace <code class="envar">$LFS</code> with the value in
+          configuration.  The firmwares in
+          <code class="filename">$LFS/lib/filename</code> will be
+          copied to the target machine along with the system, so kernel and
+          kernel modules which will be built in
+          <a class="xref" href="../chapter12/kernel.html" title="12.3. Linux-7.3.4-SM8550">Section 12.3, “Linux-7.3.4-SM8550”</a> can load them without
+          <em class="parameter"><code>CONFIG_EXTRA_FIRMWARE</code></em>.</p></dd><dt><span class="term">Set <em class="parameter"><code>CONFIG_EXT2=y</code></em>,
+                  <em class="parameter"><code>CONFIG_EXT4=y</code></em>,
+              and <em class="parameter"><code>CONFIG_VFAT_FS=y</code></em></span></dt><dd><p>They are needed to access the filesystems we'll make for the
+          target system.</p></dd><dt><span class="term">
+          Set <em class="parameter"><code>CONFIG_MODULE_SIG=n</code></em>,
+              <em class="parameter"><code>CONFIG_SECURITY=n</code></em>,
+              <em class="parameter"><code>CONFIG_STACK_VALIDATION=n</code></em>,
+              <em class="parameter"><code>CONFIG_SYSTEM_TRUSTED_KEYRING=n</code></em>,
+          and <em class="parameter"><code>CONFIG_SYSTEM_REVOCATION_LIST=n</code></em>
+        </span></dt><dd><p>They are unneeded for the temporary kernel, and they need
+          additional dependencies which may be unavailable on the host
+          distro. You can enable them building the kernel for the final LFS
+          system in Chapter 10 if you need these features.</p></dd></dl></div><p>Compile the kernel image:</p><pre class="userinput"><kbd class="command">make ARCH=arm64 CROSS_COMPILE=$LFS_TGT-</kbd></pre><p>Install the kernel image into the
+    <code class="filename">$LFS/boot</code> directory:</p><pre class="userinput"><kbd class="command">install -vm644 arch/arm64/boot/Image $LFS/boot/vmlinuz</kbd></pre></div><div class="content" lang="en" xml:lang="en"><p>Details on this package are located in
+    <a class="xref" href="../chapter12/kernel.html" title="12.3. Linux-7.3.4-SM8550">Section 12.3, “Linux-7.3.4-SM8550.”</a></p></div></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="util-linux.html" title="Programs from Util-linux-2.41.1">Prev</a><p>Programs from Util-linux-2.41.1</p></li><li class="next"><a accesskey="n" href="../chapter07/chapter07.html" title="Booting the Target System and Building Additional Temporary Tools">Next</a><p>Booting the Target System and Building Additional Temporary Tools</p></li><li class="up"><a accesskey="u" href="chapter06.html" title="Chapter 6. Cross Compiling Temporary Tools">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

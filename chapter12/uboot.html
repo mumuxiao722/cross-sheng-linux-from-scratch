@@ -1,0 +1,69 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>12.6. Building U-Boot from Source</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 12. Making the LFS System Bootable</h3><ul><li class="prev"><a accesskey="p" href="bootimage.html" title="Packing boot.img">Prev</a><p>Packing boot.img</p></li><li class="next"><a accesskey="n" href="rootfs.html" title="Root Filesystem and /etc/fstab">Next</a><p>Root Filesystem and /etc/fstab</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="chapter-sheng-uboot" name="chapter-sheng-uboot"></a>12.6. Building U-Boot from Source</h1><div class="sect1" lang="en" xml:lang="en"><p>The U-Boot image is built from
+  <a class="ulink" href="https://github.com/SushyDev/u-boot">SushyDev/u-boot</a>
+  branch <code class="literal">xiaomi-sheng</code>.  Only one patch is applied:
+  <a class="ulink" href="https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/prefer-abl-memory-layout.patch">prefer-abl-memory-layout.patch</a>,
+  which prefers ABL's DRAM layout over the built-in 8 GiB tree.  Do not
+  download a prebuilt U-Boot image.</p><p>The base tree already boots
+  <code class="filename">/boot/extlinux/extlinux.conf</code> from the root filesystem;
+  no ESP partition is used.</p><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.6.1. Build Requirements</h2><p>The U-Boot build needs an <code class="literal">aarch64</code> cross GCC,
+    <span class="application">bison</span>, <span class="application">flex</span>,
+    OpenSSL headers, <span class="application">python3</span>,
+    <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/general/swig.html">swig</a>,
+    <span class="application">bc</span>,
+    <span class="application">Zig 0.14.1</span> and the
+    <span class="command"><strong>mkbootimg</strong></span> installed in
+    <a class="xref" href="mkbootimg.html" title="12.4. Mkbootimg">Section 12.4, “Mkbootimg”</a>.</p><p>Use the <a class="ulink" href="https://ziglang.org/">Zig 0.14.1</a>
+    distribution package or the Arch Linux Zig packaging as a reference, and
+    make sure <span class="command"><strong>zig</strong></span> is in <code class="envar">PATH</code> before
+    building.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.6.2. Building the Image</h2><p>Extract the SushyDev source, apply the single patch and build with
+    the ARM64 cross compiler:</p><pre class="userinput"><kbd class="command">tar -xf u-boot-xiaomi-sheng.tar.gz
+cd u-boot-xiaomi-sheng
+patch -Np1 -i ../prefer-abl-memory-layout.patch
+
+export CROSS_COMPILE=aarch64-linux-gnu-
+make sm8550_defconfig
+make -j$(nproc)</kbd></pre><p>Check the loaded size before packing.  The image is loaded where
+    ABL keeps its own data; the current known-good budget is about
+    1,200,000 bytes:</p><pre class="userinput"><kbd class="command">stat -c '%s' u-boot-dtb.bin</kbd></pre><p>Pack the Android boot image that ABL chainloads:</p><pre class="userinput"><kbd class="command">mkbootimg \
+    --kernel u-boot-dtb.bin \
+    --dtb u-boot.dtb \
+    --base 0x00000000 \
+    --kernel_offset 0x00008000 \
+    --tags_offset 0x01e00000 \
+    --pagesize 4096 \
+    --header_version 2 \
+    -o boot-uboot-sheng.img
+head -c 8 boot-uboot-sheng.img | grep -q 'ANDROID!'
+sha256sum boot-uboot-sheng.img</kbd></pre><p>The U-Boot image contains no kernel and no rootfs assumption.  It
+    reads <code class="filename">/boot/extlinux/extlinux.conf</code> from the root
+    filesystem and boots whatever that file names.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.6.3. Preparing the Root Filesystem Boot Entry</h2><p>The source environment uses <code class="literal">PARTLABEL=userdata</code>
+    for a single-boot installation.  For a dual-boot installation on a
+    <code class="literal">linux</code> partition, change the <code class="literal">userdata</code>
+    references in <code class="filename">board/qualcomm/sheng.env</code> to
+    <code class="literal">linux</code> before building, or build a separate U-Boot
+    variant.</p><pre class="userinput"><kbd class="command">install -d /boot/extlinux
+
+cat &gt; /boot/extlinux/extlinux.conf &lt;&lt; "EOF"
+timeout 3
+default sheng
+
+label sheng
+    menu label LFS (sheng)
+    kernel ../sheng/vmlinuz
+    fdt ../sheng/sheng.dtb
+    append root=PARTLABEL=userdata rootwait rw console=tty0 \
+systemd.gpt_auto=no cryptomgr.notests systemd.show_status=auto \
+loglevel=3 udmabuf.size_limit_mb=256
+EOF</kbd></pre><p>Use <code class="literal">root=PARTLABEL=linux</code> if the root filesystem
+    is on the <code class="literal">linux</code> partition.  The
+    <code class="filename">kernel</code> and <code class="filename">fdt</code> paths are
+    relative to <code class="filename">/boot/extlinux</code>; the
+    <code class="filename">/boot/sheng</code> files are created by
+    the kernel installation.</p><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>Do not create a separate ESP for this boot chain.  U-Boot reads
+      the extlinux file from the ext4 root filesystem.</p></div></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.6.4. Flashing U-Boot</h2><p>Flash the image to both slots for a single-boot installation, or to
+    the slot you use for dual boot:</p><pre class="userinput"><kbd class="command">fastboot flash boot_a boot-uboot-sheng.img
+fastboot flash boot_b boot-uboot-sheng.img
+fastboot reboot</kbd></pre><p>If the U-Boot menu appears but the kernel does not start, check the
+    <code class="filename">extlinux.conf</code> paths, the partition label in
+    <code class="filename">board/qualcomm/sheng.env</code>, and the
+    <code class="literal">root=PARTLABEL=</code> value.</p></div></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="bootimage.html" title="Packing boot.img">Prev</a><p>Packing boot.img</p></li><li class="next"><a accesskey="n" href="rootfs.html" title="Root Filesystem and /etc/fstab">Next</a><p>Root Filesystem and /etc/fstab</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

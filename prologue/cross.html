@@ -1,0 +1,40 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>About the Cross Edition</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Preface</h3><ul><li class="prev"><a accesskey="p" href="prerequisites.html" title="Prerequisites">Prev</a><p>Prerequisites</p></li><li class="next"><a accesskey="n" href="standards.html" title="LFS and Standards">Next</a><p>LFS and Standards</p></li><li class="up"><a accesskey="u" href="preface.html" title="Preface">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="pre-cross" name="pre-cross"></a>v. About the Cross Edition</h1><div class="sect1" lang="en" xml:lang="en"><p>While LFS has provided an approach to build a Linux system entirely
+  from source code, it builds the LFS system in a
+  <span class="emphasis"><em>chroot</em></span> environment.  The chroot environment is almost
+  seperate from the host distribution, but it still relies on the hardware
+  and Linux kernel from the host system.</p><p>The Cross Edition contains modification to the LFS book, allowing
+  to boot the temporary system instead of chroot.  So it's possible to
+  bootstrap a Linux system for a target where no Linux distribution exists.
+  And, the kernel ABI may frequently change at the early stage porting Linux
+  to a new hardware.  The modification in this edition completely removes
+  the dependency on the kernel from the host distribution, allowing to
+  rebuild the entire system with a new kernel ABI.</p><p>If you already have a Linux distribution running on the hardware
+  where you need a Linux From Scratch system, with the kernel ABI you want,
+  and it's compatible with the Host System Requirements specified by the
+  LFS book, it's likely you should read the original LFS book instead of
+  this edition.</p><p>This edition contains instructions to bootstrap a Linux system for
+  x86 (32-bit or 64-bit).  It may look irrational because it's easy to
+  find a host distribution for x86, but this edition can be a start point
+  where you can further modify the instruction for other hardware.</p><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>This fork is exactly such a modification: it targets the Xiaomi Pad
+    6S Pro (sheng), an ARM64 tablet with an Android bootloader instead of
+    UEFI/GRUB.  The base cross build is still here; the sheng-specific kernel,
+    device packages and boot image are added in
+    <a class="xref" href="../chapter10/chapter10.html" title="Chapter 10. The Sheng Platform (Experimental)">Chapter 10</a>.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">History of Cross LFS</h2><p>A project named <span class="emphasis"><em>Cross Linux From Scratch</em></span>
+    was forked from LFS in 2006, by Joe Ciccone, Jim Gifford, and
+    Ryan Oliver.  It has been inactive since 2017.  Its history can still
+    be explored at <a class="ulink" href="https://trac.clfs.org/">https://trac.clfs.org/</a>.</p><p>In 2020, Pierre Labastie modified the LFS book to cross-compile
+    the temporary packages before entering the chroot environment.  The main
+    purpose of this approach was to fix multiple issues found by Iterative
+    Comparision Analysis.  With Pierre's work, the only change needed by
+    this edition is basically <span class="quote">“<span class="quote">to reboot instead of chroot.</span>”</span>
+    However, some additional steps is needed to make the system bootable
+    at the end of Chapter 6, and setting up an environment suitable for
+    building and test packages at the start of Chapter 7.  Then this Cross
+    Edition is created to demonstrate these steps.</p><p>Unlike the legacy CLFS project, in the Cross Edition we don't
+    build any package containing an <span class="command"><strong>init</strong></span> process for the
+    temporary system to boot on the target machine.  The temporary system
+    is booted with a shell running as PID 1, and some necessary jobs of a
+    normal <span class="command"><strong>init</strong></span> process are manually done with commands.
+    This minimizes the difference from the main LFS book, and it's also
+    helpful for learning the initialization steps booting a Linux
+    system.</p></div></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="prerequisites.html" title="Prerequisites">Prev</a><p>Prerequisites</p></li><li class="next"><a accesskey="n" href="standards.html" title="LFS and Standards">Next</a><p>LFS and Standards</p></li><li class="up"><a accesskey="u" href="preface.html" title="Preface">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

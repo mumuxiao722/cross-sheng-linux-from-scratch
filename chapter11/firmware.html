@@ -1,0 +1,27 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>11.2. Xiaomi-sheng-firmware</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 11. Sheng Device Packages</h3><ul><li class="prev"><a accesskey="p" href="introduction.html" title="Introduction">Prev</a><p>Introduction</p></li><li class="next"><a accesskey="n" href="alsa.html" title="Alsa-xiaomi-sheng">Next</a><p>Alsa-xiaomi-sheng</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-sheng-device-firmware" name="ch-sheng-device-firmware"></a>11.2. Xiaomi-sheng-firmware</h1><div class="sect1" lang="en" xml:lang="en"><p>This package installs the GPU, DSP, audio topology, touchscreen,
+  Wi-Fi, Bluetooth and fingerprint firmware.  The kernel and several
+  userspace daemons will not work without it.</p><pre class="userinput"><kbd class="command">tar -xf sheng-firmware-master.tar.gz
+cd sheng-firmware-master
+
+install -d /usr/lib/firmware/qcom/sm8550/sheng
+install -m644 qcom/a740_sqe.fw qcom/gmu_gen70200.bin \
+    /usr/lib/firmware/qcom/
+cp -a qcom/sm8550/sheng/. /usr/lib/firmware/qcom/sm8550/sheng/
+install -m644 qcom/sm8550/Xiaomi-Pad6SPro-tplg.bin \
+    /usr/lib/firmware/qcom/sm8550/
+
+for dir in cirrus novatek nanosic ath12k qca; do
+    install -d /usr/lib/firmware/$dir
+    cp -a $dir/. /usr/lib/firmware/$dir/
+done
+
+install -Dm644 fpcsheng.elf /usr/lib/firmware/fpcsheng.elf
+find /usr/lib/firmware/qcom /usr/lib/firmware/cirrus \
+     /usr/lib/firmware/novatek /usr/lib/firmware/nanosic \
+     /usr/lib/firmware/ath12k /usr/lib/firmware/qca \
+     /usr/lib/firmware/fpcsheng.elf \
+     -type f -exec chmod 0644 {} +</kbd></pre><p>The Wi-Fi MAC address is not part of this package.  The
+  <span class="application">sheng-configs</span> package links
+  <code class="filename">/mnt/persist/kiwi_v2/wlan_mac.bin</code> into the ath12k
+  firmware directory so that the factory MAC can be read from the persist
+  partition.</p></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="introduction.html" title="Introduction">Prev</a><p>Introduction</p></li><li class="next"><a accesskey="n" href="alsa.html" title="Alsa-xiaomi-sheng">Next</a><p>Alsa-xiaomi-sheng</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

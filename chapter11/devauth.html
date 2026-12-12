@@ -1,0 +1,31 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>11.8. Sheng-devauth</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 11. Sheng Device Packages</h3><ul><li class="prev"><a accesskey="p" href="configs.html" title="Sheng-configs">Prev</a><p>Sheng-configs</p></li><li class="next"><a accesskey="n" href="mipps-auth.html" title="Xiaomi-mipps-auth-0.21">Next</a><p>Xiaomi-mipps-auth-0.21</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-sheng-device-devauth" name="ch-sheng-device-devauth"></a>11.8. Sheng-devauth</h1><div class="sect1" lang="en" xml:lang="en"><p>This daemon authenticates the Xiaomi keyboard cover together with the
+  kernel driver and the QTEE supplicant.</p><p>It expects <code class="filename">qteesupplicant</code> from the fingerprint
+  package installed earlier.</p><pre class="userinput"><kbd class="command">tar -xf sheng_devauth-main.tar.gz
+cd sheng_devauth-main
+make
+
+install -Dm755 xiaomi_devauth /usr/bin/xiaomi_devauth
+install -d /usr/lib/systemd/system/sheng-devauth.service.d
+
+cat &gt; /usr/lib/systemd/system/sheng-devauth.service &lt;&lt; "EOF"
+[Unit]
+Description=Xiaomi DevAuth Service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/xiaomi_devauth
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=sysinit.target
+EOF
+
+cat &gt; /usr/lib/systemd/system/sheng-devauth.service.d/qtee.conf &lt;&lt; "EOF"
+[Unit]
+Requires=qteesupplicant.service
+After=qteesupplicant.service
+EOF</kbd></pre><p>The QTEE supplicant is installed by
+  <a class="xref" href="fingerprint.html" title="11.15. Xiaomi-sheng-fingerprint-0.1.4">Section 11.15, “Xiaomi-sheng-fingerprint-0.1.4”</a>.  If you skip the fingerprint
+  package, the dependency above will fail; either install the supplicant or
+  remove the drop-in.</p></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="configs.html" title="Sheng-configs">Prev</a><p>Sheng-configs</p></li><li class="next"><a accesskey="n" href="mipps-auth.html" title="Xiaomi-mipps-auth-0.21">Next</a><p>Xiaomi-mipps-auth-0.21</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

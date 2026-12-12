@@ -1,0 +1,26 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>11.5. Iio-sensor-proxy-3.9</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 11. Sheng Device Packages</h3><ul><li class="prev"><a accesskey="p" href="libssc.html" title="Libssc-0.4.4">Prev</a><p>Libssc-0.4.4</p></li><li class="next"><a accesskey="n" href="sensors.html" title="Sheng-sensors">Next</a><p>Sheng-sensors</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-sheng-device-iio" name="ch-sheng-device-iio"></a>11.5. Iio-sensor-proxy-3.9</h1><div class="sect1" lang="en" xml:lang="en"><p>This is the upstream IIO sensor proxy, built with Qualcomm Sensor Core support through
+  <span class="application">libssc</span>.  The stock distribution build usually
+  lacks SSC support, so it is built here instead of being taken from the
+  distribution.</p><p>Required:
+  <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/general/glib2.html">GLib</a>,
+  <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/general/libgudev.html">libgudev</a>,
+  <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/postlfs/polkit.html">polkit</a>.</p><p>The Pocketblue COPR spec is the packaging reference for the SSC
+  build, including its pinned commit and patch:
+  <a class="ulink" href="https://download.copr.fedorainfracloud.org/results/pocketblue/common/fedora-44-aarch64/10291748-iio-sensor-proxy/iio-sensor-proxy.spec">
+  iio-sensor-proxy.spec</a>.</p><pre class="userinput"><kbd class="command">tar -xf iio-sensor-proxy-3.9.tar.gz
+cd iio-sensor-proxy-3.9
+
+mkdir -v build
+cd    build
+meson setup ..                    \
+      --prefix=/usr               \
+      --buildtype=release         \
+      -D gtk_doc=false            \
+      -D gtk-tests=false          \
+      -D ssc-support=enabled
+ninja
+ninja install</kbd></pre><p>This installs <span class="command"><strong>monitor-sensor</strong></span>, the
+  <code class="filename">/usr/libexec/iio-sensor-proxy</code> daemon, its systemd
+  service, udev rules, the D-Bus policy and the polkit action.  Enable the
+  service in <a class="xref" href="../chapter12/services.html" title="12.8. Enabling Services">Section 12.8, “Enabling Services”</a>.</p><p>Verify that the binary actually links libssc.  If it does not, the
+  SSC support was silently disabled:</p><pre class="userinput"><kbd class="command">ldd /usr/libexec/iio-sensor-proxy | grep libssc</kbd></pre></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="libssc.html" title="Libssc-0.4.4">Prev</a><p>Libssc-0.4.4</p></li><li class="next"><a accesskey="n" href="sensors.html" title="Sheng-sensors">Next</a><p>Sheng-sensors</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

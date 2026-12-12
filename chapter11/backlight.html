@@ -1,0 +1,28 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>11.13. Xiaomi-sheng-keyboard-backlight</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 11. Sheng Device Packages</h3><ul><li class="prev"><a accesskey="p" href="keyboard.html" title="Xiaomi-sheng-keyboard-helper-0.2.0">Prev</a><p>Xiaomi-sheng-keyboard-helper-0.2.0</p></li><li class="next"><a accesskey="n" href="pen-status.html" title="Xiaomi-pen-status-0.2.3">Next</a><p>Xiaomi-pen-status-0.2.3</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-sheng-device-backlight" name="ch-sheng-device-backlight"></a>11.13. Xiaomi-sheng-keyboard-backlight</h1><div class="sect1" lang="en" xml:lang="en"><p>This is a small
+  Python/shell utility that controls the backlight of the official Xiaomi
+  keyboard cover and restores the saved brightness when the keyboard is
+  reattached.</p><p>It is built from source, not from a prebuilt RPM.  Apply the udev/helper
+  patch kept in this repository:</p><div class="itemizedlist"><ul><li class="listitem"><p><a class="ulink" href="https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/xiaomi-sheng-keyboard-backlight-pr1.patch">
+      xiaomi-sheng-keyboard-backlight-pr1.patch</a> — fixes the
+      udev rule to match <code class="literal">ENV{HID_ID}</code> instead of the invalid
+      bare <code class="literal">HID_ID</code> key, and adds the missing
+      <code class="filename">kbd-backlight-udev</code> helper.</p></li></ul></div><pre class="userinput"><kbd class="command">tar -xf xiaomi-sheng-keyboard-backlight-main.tar.gz
+cd xiaomi-sheng-keyboard-backlight-main
+patch -Np1 -i ../xiaomi-sheng-keyboard-backlight-pr1.patch
+
+install -Dm755 kbd-backlight        /usr/local/sbin/kbd-backlight
+install -Dm755 kbd-backlight-sync   /usr/local/sbin/kbd-backlight-sync
+install -Dm755 kbd-backlight-udev   /usr/local/sbin/kbd-backlight-udev
+install -Dm644 kbd-backlight-sync.conf \
+    /etc/kbd-backlight-sync.conf
+install -Dm644 kbd-backlight-sync.service \
+    /usr/lib/systemd/user/kbd-backlight-sync.service
+install -Dm644 90-kbd-backlight.rules \
+    /usr/lib/udev/rules.d/90-kbd-backlight.rules
+udevadm control --reload</kbd></pre><p>The helper uses <code class="filename">/etc/kbd-backlight</code> to remember
+  the last brightness value.  The udev rule restores it when the HID device
+  appears; the user service keeps the state synchronized while the keyboard
+  is connected.</p><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>The upstream project does not ship a conventional build system and
+    its license is not a standard SPDX identifier in the community packaging.
+    This chapter installs only the upstream source files plus the small patch
+    above; do not replace it with a prebuilt RPM.</p></div></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="keyboard.html" title="Xiaomi-sheng-keyboard-helper-0.2.0">Prev</a><p>Xiaomi-sheng-keyboard-helper-0.2.0</p></li><li class="next"><a accesskey="n" href="pen-status.html" title="Xiaomi-pen-status-0.2.3">Next</a><p>Xiaomi-pen-status-0.2.3</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>10.1. Introduction</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 10. The Sheng Platform (Experimental)</h3><ul><li class="prev"><a accesskey="p" href="chapter10.html" title="The Sheng Platform (Experimental)">Prev</a><p>The Sheng Platform (Experimental)</p></li><li class="next"><a accesskey="n" href="hardware.html" title="Hardware Overview">Next</a><p>Hardware Overview</p></li><li class="up"><a accesskey="u" href="chapter10.html" title="Chapter 10. The Sheng Platform (Experimental)">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-sheng-introduction" name="ch-sheng-introduction"></a>10.1. Introduction</h1><div class="sect1" lang="en" xml:lang="en"><div class="admon warning"><img alt="[Warning]" src="../images/warning.png" /><h3>Warning</h3><p>This part of the book is <span class="strong"><strong>experimental</strong></span>.
+    It is a documentation fork, not a supported distribution.  The commands
+    have not been validated end to end, some of them depend on kernel and
+    userspace interfaces that are still moving, and a successful build does
+    not imply that the result will boot or that every device will work.</p><p>Keep a working recovery (TWRP or fastboot) available at all times.
+    Flashing boot images and root filesystems can destroy data and, in the
+    worst case, make the device unbootable until it is recovered with a
+    computer.</p></div><p>This fork adapts the Cross Linux From Scratch book to the
+  <span class="emphasis"><em>Xiaomi Pad 6S Pro 12.4</em></span>, whose codename is
+  <span class="quote">“<span class="quote">sheng</span>”</span>.  The device is an ARM64 tablet based on the Qualcomm
+  SM8550 platform.  It does not boot like a normal PC: there is no UEFI
+  firmware and no GRUB.  The Android bootloader (ABL) loads a signed
+  <code class="filename">boot.img</code> from a slot, and the Linux port supplies its
+  own kernel, device tree, firmware and userspace.</p><p>The flow in this part is derived from two community projects:</p><div class="itemizedlist"><ul><li class="listitem"><p><a class="ulink" href="https://github.com/mumuxiao722/fedora-sheng">fedora-sheng</a>
+      — a community sheng root filesystem project.  It documents the
+      partition layout, the boot image, the device services and the firmware.</p></li><li class="listitem"><p><a class="ulink" href="https://github.com/GhfunNiHe/sheng-fedora-packages">sheng-fedora-packages</a>
+      — community packaging for the mainline kernel, firmware, sensor
+      stack, audio configuration, touch processor, keyboard helper,
+      fingerprint reader and the Iris VA-API driver.</p></li></ul></div><p>This book keeps the LFS/CLFS method of building everything from
+  source, and only borrows their device knowledge, package split and boot
+  procedure.  The community package metadata is used as the reference for
+  what each package installs and which dependencies it needs.</p><p>The base LFS system is still built by the earlier chapters.  This part
+  starts after <a class="xref" href="../chapter09/chapter09.html" title="Chapter 9. System Configuration">Chapter 9</a>: the base system exists,
+  but it is a generic LFS system.  Chapters 11 and 12 turn it into
+  a sheng system by adding the device packages, the sheng kernel and the
+  sheng boot image.  External libraries are linked to BLFS pages.</p><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>This part assumes the <span class="emphasis"><em>systemd</em></span> edition of the
+    book.  Almost all sheng device packages install systemd units, udev rules
+    and polkit rules.  The SysV edition is not supported for sheng, even
+    though the base CLFS build can still be generated with
+    <code class="literal">REV=sysv</code>.</p></div></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="chapter10.html" title="The Sheng Platform (Experimental)">Prev</a><p>The Sheng Platform (Experimental)</p></li><li class="next"><a accesskey="n" href="hardware.html" title="Hardware Overview">Next</a><p>Hardware Overview</p></li><li class="up"><a accesskey="u" href="chapter10.html" title="Chapter 10. The Sheng Platform (Experimental)">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

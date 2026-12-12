@@ -1,0 +1,29 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>11.16. Libva-v4l2-iris</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 11. Sheng Device Packages</h3><ul><li class="prev"><a accesskey="p" href="fingerprint.html" title="Xiaomi-sheng-fingerprint-0.1.4">Prev</a><p>Xiaomi-sheng-fingerprint-0.1.4</p></li><li class="next"><a accesskey="n" href="../part-bootable.html" title="Making the LFS System Bootable and Finalizing">Next</a><p>Making the LFS System Bootable and Finalizing</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-sheng-device-iris" name="ch-sheng-device-iris"></a>11.16. Libva-v4l2-iris</h1><div class="sect1" lang="en" xml:lang="en"><p>This is the VA-API backend for the Qualcomm Iris V4L2 stateful video
+  decoder and encoder on SM8550.  It installs the driver under
+  <code class="filename">/usr/lib/dri</code>, with
+  <code class="filename">msm_drv_video.so</code> and
+  <code class="filename">qcom_drv_video.so</code> aliases.</p><p>Required: <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/x/libdrm.html">libdrm</a>,
+  <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/multimedia/libva.html">libva</a>,
+  <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/x/mesa.html">Mesa</a> (EGL, GLESv2, GBM
+  and Vulkan) and
+  <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/multimedia/v4l-utils.html">v4l-utils</a>.</p><pre class="userinput"><kbd class="command">tar -xf qualcomm-iris-vaapi-0bf39a031d1860c526dd4e6523e9d5ea7180a50b.tar.gz
+cd qualcomm-iris-vaapi-0bf39a031d1860c526dd4e6523e9d5ea7180a50b
+
+mkdir -v build
+cd    build
+meson setup --prefix=/usr --buildtype=release ..
+ninja v4l2_drv_video
+
+cd ..
+DESTDIR=/ \
+IRIS_INSTALL_PREFIX=/usr \
+IRIS_VA_DRIVER_DIR=/usr/lib/dri \
+IRIS_SOURCE_COMMIT=0bf39a031d1860c526dd4e6523e9d5ea7180a50b \
+sh scripts/install-system.sh build</kbd></pre><p>The install script also consumes
+  <code class="envar">IRIS_TRACKED_SOURCE_SHA256</code> and
+  <code class="envar">IRIS_SOURCE_DIRTY</code> when it writes the install manifest.  Use
+  the values from the RPM spec; the driver works without the manifest, but
+  <span class="command"><strong>iris-verify</strong></span> will complain if it is missing or stale.</p><p>The upstream install script also installs diagnostics
+  (<span class="command"><strong>iris-device-check</strong></span>, <span class="command"><strong>iris-verify</strong></span>) and
+  a manifest that records the source commit.  Keep the manifest with the
+  installed driver; it is used to detect a polluted build tree.</p></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="fingerprint.html" title="Xiaomi-sheng-fingerprint-0.1.4">Prev</a><p>Xiaomi-sheng-fingerprint-0.1.4</p></li><li class="next"><a accesskey="n" href="../part-bootable.html" title="Making the LFS System Bootable and Finalizing">Next</a><p>Making the LFS System Bootable and Finalizing</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

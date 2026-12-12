@@ -1,0 +1,22 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>12.5. Packing boot.img</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 12. Making the LFS System Bootable</h3><ul><li class="prev"><a accesskey="p" href="mkbootimg.html" title="Mkbootimg">Prev</a><p>Mkbootimg</p></li><li class="next"><a accesskey="n" href="uboot.html" title="Building U-Boot from Source">Next</a><p>Building U-Boot from Source</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="chapter-sheng-boot-image" name="chapter-sheng-boot-image"></a>12.5. Packing boot.img</h1><div class="sect1" lang="en" xml:lang="en"><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>This is the non-U-Boot path.  If you use U-Boot, skip this
+    section and continue with <a class="xref" href="uboot.html" title="12.6. Building U-Boot from Source">Section 12.6, “Building U-Boot from Source”</a>.</p></div><p>The Android bootloader expects an Android boot image.  The sheng
+  kernel is packed with the <span class="command"><strong>mkbootimg</strong></span> installed in
+  <a class="xref" href="mkbootimg.html" title="12.4. Mkbootimg">Section 12.4, “Mkbootimg”</a>.  It takes the compressed kernel
+  with the device tree appended:</p><pre class="userinput"><kbd class="command">cd /boot
+cat Image.gz sm8550-xiaomi-sheng-*.dtb &gt; Image.gz-dtb_sheng
+
+mkbootimg \
+    --kernel Image.gz-dtb_sheng \
+    --cmdline "root=PARTLABEL=linux rootwait rw \
+lsm=landlock,lockdown,yama,loadpin,safesetid,ipe,bpf" \
+    --base 0x00000000 \
+    --kernel_offset 0x00008000 \
+    --tags_offset 0x01e00000 \
+    --pagesize 4096 \
+    --id \
+    -o boot.img</kbd></pre><p>Use <code class="literal">root=PARTLABEL=userdata</code> for a single-boot
+  installation that replaces Android.  Use
+  <code class="literal">root=PARTLABEL=linux</code> for a dual-boot installation that
+  keeps Android in <code class="literal">userdata</code>.</p><p>Keep a copy of the working <code class="filename">boot.img</code>.  A boot
+  image with the wrong partition label or the wrong device tree will fail
+  before the root filesystem is mounted, and recovery requires fastboot.</p></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="mkbootimg.html" title="Mkbootimg">Prev</a><p>Mkbootimg</p></li><li class="next"><a accesskey="n" href="uboot.html" title="Building U-Boot from Source">Next</a><p>Building U-Boot from Source</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

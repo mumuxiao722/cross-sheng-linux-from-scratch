@@ -1,0 +1,36 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>10.4. Host and Build Environment</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 10. The Sheng Platform (Experimental)</h3><ul><li class="prev"><a accesskey="p" href="changes.html" title="How This Fork Differs from CLFS">Prev</a><p>How This Fork Differs from CLFS</p></li><li class="next"><a accesskey="n" href="roadmap.html" title="Roadmap">Next</a><p>Roadmap</p></li><li class="up"><a accesskey="u" href="chapter10.html" title="Chapter 10. The Sheng Platform (Experimental)">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-sheng-host" name="ch-sheng-host"></a>10.4. Host and Build Environment</h1><div class="sect1" lang="en" xml:lang="en"><p>The build can be done in three ways.  Only the first one is expected to
+  be close to reliable; the others are part of the experiment.</p><div class="orderedlist"><ol><li class="listitem"><p><span class="strong"><strong>Native ARM64 host.</strong></span>  Build on an
+      ARM64 Linux machine (an ARM server, another ARM tablet, or the sheng
+      device itself running a temporary system).  This lets the BLFS
+      instructions run as written.</p></li><li class="listitem"><p><span class="strong"><strong>x86_64 host with QEMU user emulation.</strong></span>
+      Use <span class="command"><strong>qemu-aarch64-static</strong></span> with
+      <code class="filename">binfmt_misc</code> to enter the ARM64 root filesystem.
+      This is slow but avoids a second machine.</p></li><li class="listitem"><p><span class="strong"><strong>Pure cross compilation.</strong></span>  Build
+      every BLFS and device package with
+      <code class="literal">--host=aarch64-lfs-linux-gnu</code> and a sysroot.  Many
+      packages use Meson, CMake or hand-written Makefiles and do not all
+      support this cleanly.  Expect to fix build systems.</p></li></ol></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">10.4.1. Resources</h2><div class="itemizedlist"><ul><li class="listitem"><p>At least 16 GB of RAM.  The kernel and U-Boot are the heavy
+        steps; 8 GB may work with a large swap file.</p></li><li class="listitem"><p>At least 80 GB of free disk space.  The kernel and U-Boot
+        builds add several gigabytes.</p></li><li class="listitem"><p>Four or more CPU cores.  The kernel and U-Boot are measured in
+        hours on small machines.</p></li><li class="listitem"><p>An unlocked bootloader, TWRP, a working <span class="command"><strong>fastboot</strong></span>
+        setup and a USB cable.  These are needed only for flashing and
+        recovery, not for the build itself.</p></li></ul></div></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">10.4.2. Build Tools</h2><p>In addition to the base LFS host requirements, install or build:</p><div class="itemizedlist"><ul><li class="listitem"><p><span class="application">bc</span>, <span class="application">bison</span>,
+      <span class="application">flex</span>, <span class="application">openssl</span>,
+      <span class="application">elfutils</span>, <span class="application">dwarves</span>
+      (pahole), <span class="application">rsync</span>,
+      <span class="application">python3</span> with <span class="application">PyYAML</span>
+      and <span class="application">cpio</span>.</p></li><li class="listitem"><p><span class="application">mkbootimg</span> from the
+      <a class="ulink" href="https://android.googlesource.com/platform/system/tools/mkbootimg/">
+      AOSP mkbootimg project</a>.  It is installed into
+      <code class="filename">/usr/bin</code> in
+      <a class="xref" href="../chapter12/mkbootimg.html" title="12.4. Mkbootimg">Section 12.4, “Mkbootimg”</a> so that both the kernel
+      <code class="filename">boot.img</code> and the U-Boot image can be packed from
+      <code class="envar">PATH</code>.</p></li><li class="listitem"><p><a class="ulink" href="https://ziglang.org/">Zig 0.14.1</a> for
+      the U-Boot build.</p></li><li class="listitem"><p><span class="application">dtc</span> for inspecting device
+      trees, and <span class="application">fastboot</span> for flashing.</p></li><li class="listitem"><p><span class="application">parted</span> inside TWRP for
+      repartitioning.  A statically linked ARM build is distributed by the
+      sheng community because TWRP often lacks it.</p></li></ul></div></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">10.4.3. BLFS Version</h2><p>This part references the <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/">BLFS
+    systemd book</a>.  If you build from a different BLFS
+    revision, the versions and sometimes the build commands will differ.
+    External dependencies are linked directly to their BLFS pages in the
+    chapters that use them.</p></div></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="changes.html" title="How This Fork Differs from CLFS">Prev</a><p>How This Fork Differs from CLFS</p></li><li class="next"><a accesskey="n" href="roadmap.html" title="Roadmap">Next</a><p>Roadmap</p></li><li class="up"><a accesskey="u" href="chapter10.html" title="Chapter 10. The Sheng Platform (Experimental)">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

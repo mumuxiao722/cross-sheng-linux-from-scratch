@@ -1,0 +1,18 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>11.3. Alsa-xiaomi-sheng</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 11. Sheng Device Packages</h3><ul><li class="prev"><a accesskey="p" href="firmware.html" title="Xiaomi-sheng-firmware">Prev</a><p>Xiaomi-sheng-firmware</p></li><li class="next"><a accesskey="n" href="libssc.html" title="Libssc-0.4.4">Next</a><p>Libssc-0.4.4</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-sheng-device-alsa" name="ch-sheng-device-alsa"></a>11.3. Alsa-xiaomi-sheng</h1><div class="sect1" lang="en" xml:lang="en"><p>The UCM data originally comes from
+  <span class="application">map220v/alsa-ucm-conf</span>, but the sheng packaging
+  adds the <code class="filename">conf.d</code> entry that makes the card match.
+  This package contains only data files.</p><p>Required:
+  <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/multimedia/alsa-lib.html">alsa-lib</a>
+  and <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/multimedia/alsa-utils.html">alsa-utils</a>.</p><pre class="userinput"><kbd class="command">cd alsa-xiaomi-sheng
+
+install -d /usr/share/alsa/ucm2/Xiaomi/sheng \
+          /usr/share/alsa/ucm2/conf.d/sm8550 \
+          /etc/modprobe.d
+
+cp -a usr/share/alsa/ucm2/Xiaomi/sheng/. \
+    /usr/share/alsa/ucm2/Xiaomi/sheng/
+cp -a usr/share/alsa/ucm2/conf.d/sm8550/. \
+    /usr/share/alsa/ucm2/conf.d/sm8550/
+install -m644 etc/modprobe.d/99-sheng-alsa-no-snd-seq.conf \
+    /etc/modprobe.d/</kbd></pre><p>The <code class="filename">conf.d/sm8550/Xiaomi-Pad6SPro.conf</code> entry is
+  what makes UCM match the sound card.</p></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="firmware.html" title="Xiaomi-sheng-firmware">Prev</a><p>Xiaomi-sheng-firmware</p></li><li class="next"><a accesskey="n" href="libssc.html" title="Libssc-0.4.4">Next</a><p>Libssc-0.4.4</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>
