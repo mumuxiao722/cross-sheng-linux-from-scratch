@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-introduction">
+  <?dbhtml filename="introduction.html"?>
+
+  <title>Introduction</title>
+
+  <para>The packages in this chapter come from the sheng community, not from
+  LFS or BLFS.  The source of truth for their contents is the RPM spec in
+  <ulink url="https://github.com/GhfunNiHe/sheng-fedora-packages">sheng-fedora-packages</ulink>.
+  This chapter translates the spec into plain source builds.  External
+  dependencies are linked to their BLFS or upstream pages.</para>
+
+  <warning>
+    <para>The commands are experimental.  Several packages install systemd
+    units, udev rules and firmware with very device-specific paths.  Read the
+    corresponding <filename>.spec</filename> file before changing anything.</para>
+  </warning>
+
+  <para>Install order:</para>
+
+  <orderedlist>
+    <listitem><para>Firmware: the kernel and most drivers need it.</para></listitem>
+    <listitem><para>ALSA UCM configuration: no build, only files.</para></listitem>
+    <listitem><para>libssc: the sensor library; required by several helpers.</para></listitem>
+    <listitem><para>iio-sensor-proxy: the SSC-enabled sensor proxy.</para></listitem>
+    <listitem><para>sheng-sensors and sheng-configs: configuration,
+    udev rules and services.</para></listitem>
+    <listitem><para>sheng-devauth, xiaomi-mipps-auth, xiaomi-charger-mode:
+    small daemons and scripts.</para></listitem>
+    <listitem><para>xiaomi-sheng-thp and xiaomi-sheng-keyboard-helper: input
+    helpers.</para></listitem>
+    <listitem><para>xiaomi-sheng-keyboard-backlight: keyboard backlight
+    control, built from source with its udev/helper patch.</para></listitem>
+    <listitem><para>xiaomi-pen-status: the Qt stylus status utility; Qt 6 is
+    taken from BLFS.</para></listitem>
+    <listitem><para>xiaomi-sheng-fingerprint: the largest and most fragile
+    device package.</para></listitem>
+    <listitem><para>libva-v4l2-iris: video acceleration.</para></listitem>
+  </orderedlist>
+
+  <note>
+    <para>All commands in this chapter assume you are already inside the
+    target LFS system, either natively or through an ARM64 chroot.  They
+    install into <filename class="directory">/usr</filename> and
+    <filename class="directory">/etc</filename> directly.</para>
+  </note>
+</sect1>

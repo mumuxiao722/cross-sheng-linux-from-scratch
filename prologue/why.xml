@@ -243,14 +243,6 @@
       </listitem>
 
       <listitem>
-        <para>GRUB</para>
-
-        <para>This is the Grand Unified Boot Loader.  It is 
-        the most flexible of several boot loaders available.
-        </para>
-      </listitem>
-
-      <listitem>
         <para>Gzip</para>
 
         <para>This package contains programs for compressing and

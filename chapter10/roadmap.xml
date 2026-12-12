@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-roadmap">
+  <?dbhtml filename="roadmap.html"?>
+
+  <title>Roadmap</title>
+
+  <para>The remaining sheng chapters are ordered by dependency.  External
+  libraries and tools are not built in this fork; each package section links
+  to its BLFS page when one exists.</para>
+
+  <variablelist>
+    <varlistentry>
+      <term><xref linkend="chapter-sheng-device"/></term>
+      <listitem>
+        <para>Build and install the sheng device packages: firmware, audio
+        configuration, libssc, sensors, system configuration, device
+        authentication, charger helpers, touch processor, keyboard helper,
+        keyboard backlight, fingerprint reader and the Iris VA-API driver.</para>
+      </listitem>
+    </varlistentry>
+
+    <varlistentry>
+      <term><xref linkend="chapter-sheng-boot"/></term>
+      <listitem>
+        <para>Build the sheng kernel, pack <filename>boot.img</filename>, or
+        build U-Boot from source and pack <filename>boot-uboot-sheng.img</filename>,
+        create the root filesystem image, enable services and flash the
+        device.</para>
+      </listitem>
+    </varlistentry>
+  </variablelist>
+</sect1>

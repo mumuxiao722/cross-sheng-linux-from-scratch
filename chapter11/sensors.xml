@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-sensors">
+  <?dbhtml filename="sensors.html"?>
+
+  <title>Sheng-sensors</title>
+
+  <para>This is a data-only package: Qualcomm sensor JSON configuration, udev rules,
+  a polkit rule, an iio-sensor-proxy drop-in and the SensorPD service unit.</para>
+
+  <para>Required: <ulink url="&blfs-sheng-book;postlfs/polkit.html">polkit</ulink>
+  and <ulink url="https://github.com/quic/fastrpc">FastRPC</ulink>.</para>
+
+<screen><userinput>cd sheng-sensors
+
+install -d /usr/share /usr/lib/udev/rules.d \
+          /usr/lib/systemd/system /usr/share/polkit-1/rules.d
+cp -a usr/. /usr/
+
+install -Dm644 adsprpcd-sensorspd.service \
+    /usr/lib/systemd/system/adsprpcd-sensorspd.service
+
+ln -sfn qcom /usr/share/hexagon-dsp
+udevadm control --reload</userinput></screen>
+
+  <para>The <filename class="symlink">/usr/share/hexagon-dsp</filename>
+  symlink is required because <filename>libadsprpc</filename> looks for the
+  machine configuration under <filename class="directory">hexagon-dsp</filename>,
+  while the files are installed under
+  <filename class="directory">qcom</filename>.</para>
+
+  <para>The package also ships an <filename>iio-sensor-proxy.service</filename>
+  drop-in and a polkit rule.  Without the polkit rule, unprivileged users
+  cannot read the sensors.</para>
+</sect1>

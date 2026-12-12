@@ -38,19 +38,33 @@
   <sect2>
     <title>Part IV - Building the LFS System</title>
 
-    <para>Part IV guides the reader through the building of the LFS
-    system&mdash;compiling and installing all the packages one by one,
-    setting up the boot scripts, and installing the kernel. The resulting
-    Linux system is the foundation on which other software can be built to
-    expand the system as desired. At the end of this book, there is an
-    easy to use reference listing all of the programs, libraries, and
-    important files that have been installed.</para>
+    <para>Part IV guides the reader through building the base LFS system and
+    configuring the base system.  The resulting Linux system is the foundation
+    on which the sheng-specific software is built.</para>
   </sect2>
 
   <sect2>
-    <title>Part V - Appendices</title>
+    <title>Part V - Building the Sheng System (Experimental)</title>
 
-    <para>Part V provides information about the book itself including
+    <para>Part V is specific to this fork.  It describes the sheng platform
+    and the sheng device packages for the Xiaomi Pad 6S Pro.  External
+    libraries are linked to BLFS instead of being built here.  It is
+    experimental and is not part of the upstream CLFS book.</para>
+  </sect2>
+
+  <sect2>
+    <title>Part VI - Making the LFS System Bootable and Finalizing</title>
+
+    <para>Part VI is based on the original “Making the LFS System Bootable”
+    chapter.  It is merged with the sheng kernel, <filename>boot.img</filename>,
+    U-Boot, root filesystem, service and flashing instructions, then closes
+    with the finalization chapter.</para>
+  </sect2>
+
+  <sect2>
+    <title>Part VII - Appendices</title>
+
+    <para>Part VII provides information about the book itself including
     acronyms and terms, acknowledgments, package dependencies,
     a listing of LFS boot scripts, licenses for the distribution of the
     book, and a comprehensive index of packages, programs, libraries,

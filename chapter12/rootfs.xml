@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="chapter-sheng-rootfs">
+  <?dbhtml filename="rootfs.html"?>
+
+  <title>Root Filesystem and /etc/fstab</title>
+
+  <para>The root filesystem is ext4 and is identified by its GPT partition
+  label.  There is no separate <filename class="directory">/boot</filename>
+  partition.  The kernel lives in <filename class="directory">/boot</filename>
+  on the root filesystem for the U-Boot chain, and in
+  <filename>boot.img</filename> for the Android boot chain.</para>
+
+  <note>
+    <para>This description is for the Android <filename>boot.img</filename>
+    chain.  If you use the U-Boot chain from
+    <xref linkend="chapter-sheng-uboot"/>, the kernel and
+    <filename>extlinux.conf</filename> live in
+    <filename class="directory">/boot</filename> on the root filesystem; no
+    ESP is needed.</para>
+  </note>
+
+  <para>Create <filename>/etc/fstab</filename> in the target system:</para>
+
+<screen><userinput>cat &gt; /etc/fstab &lt;&lt; "EOF"
+# Begin /etc/fstab
+
+# file system             mount-point  type   options                  dump  fsck
+PARTLABEL=linux           /            ext4   defaults,x-systemd.growfs 0    1
+
+# End /etc/fstab
+EOF</userinput></screen>
+
+  <para>For a single-boot installation, use
+  <literal>PARTLABEL=userdata</literal> instead of
+  <literal>PARTLABEL=linux</literal>.  Do not add a swap entry unless you have
+  actually created a swap partition; Android devices do not normally have
+  one.</para>
+
+  <para>The <literal>x-systemd.growfs</literal> option grows the filesystem to
+  the full partition size on first boot.  This is how a small image flashed to
+  a large partition becomes usable without manual <command>resize2fs</command>.</para>
+
+  <sect2>
+    <title>Creating a rootfs image</title>
+
+    <para>If you are not writing directly to the device partition, create an
+    ext4 image and copy the target root filesystem into it.  The commands
+    below assume the built root filesystem is mounted at
+    <envar>LFS</envar>; the important steps are:</para>
+
+<screen><userinput>truncate -s 10G rootfs.img
+mkfs.ext4 -L linux rootfs.img
+install -d /mnt/rootfs
+mount -o loop rootfs.img /mnt/rootfs
+
+# Copy the target root filesystem, not the host and not the sources.
+rsync -aHAX --one-file-system --exclude=/sources --exclude=/tools \
+    "$LFS/" /mnt/rootfs/
+
+umount /mnt/rootfs
+e2fsck -f -y rootfs.img
+tune2fs -U ee8d3593-59b1-480e-a3b6-4fefb17ee7d8 rootfs.img
+img2simg rootfs.img rootfs.sparse.img
+mv rootfs.sparse.img rootfs.img</userinput></screen>
+
+    <para>The fixed UUID is not required; it is what some sheng images use so
+    that a <filename>root=UUID=</filename> reference can be stable.  This book
+    uses <literal>PARTLABEL=</literal>, so a random UUID is fine.</para>
+
+    <note>
+      <para><command>mkfs.ext4 -L linux</command> sets the
+      <emphasis>filesystem</emphasis> label, not the GPT partition label.
+      <literal>root=PARTLABEL=linux</literal> needs the partition label, which
+      is set when the partition is created (for example with
+      <command>parted</command>'s <command>name</command> command, or with
+      <command>sgdisk -c</command>).  If in doubt, check with
+      <command>lsblk -o NAME,PARTLABEL,LABEL</command>.</para>
+    </note>
+
+    <para>If <command>img2simg</command> is unavailable, keep the raw ext4
+    image.  fastboot accepts it, but prints a harmless sparse-format warning
+    before falling back.</para>
+  </sect2>
+
+  <sect2>
+    <title>Persist partition</title>
+
+    <para>The Wi-Fi MAC file, sensor calibration data and some firmware
+    paths live on the Android <literal>persist</literal> partition.
+    <application>sheng-configs</application> installs a
+    <filename>mnt-persist.mount</filename> unit that mounts
+    <literal>/dev/disk/by-partlabel/persist</literal> read-only at
+    <filename class="directory">/mnt/persist</filename>.  Keep that partition
+    intact when repartitioning.  If it is missing, Wi-Fi still loads but uses a
+    random MAC and some calibration data is unavailable.</para>
+  </sect2>
+</sect1>

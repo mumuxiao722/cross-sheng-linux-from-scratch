@@ -16,6 +16,23 @@
 
   <title>Linux-&linux-version;</title>
 
+  <warning id="sheng-temp-kernel-warning">
+    <para>The temporary kernel for the Xiaomi Pad 6S Pro (sheng) target must
+    be built for <literal>arm64</literal> and packed into a
+    <filename>boot.img</filename> before the temporary system can boot on the
+    device.  This page builds a generic kernel and writes it to
+    <filename>$LFS/boot/vmlinuz</filename>; that is not enough for sheng.</para>
+
+    <para>Before booting the temporary system, build a preliminary sheng
+    kernel on the <emphasis>host</emphasis> with the host's GCC cross
+    toolchain, using the sources and configuration from
+    <xref linkend="chapter-sheng-kernel"/>, then pack it with
+    <xref linkend="chapter-sheng-boot-image"/>.  The target-side rebuild in
+    <xref linkend="chapter-sheng-boot"/> can be done later.  If you already
+    have a known-good sheng <filename>boot.img</filename>, it can be used to
+    bootstrap the temporary system as well.</para>
+  </warning>
+
   <indexterm zone="ch-tools-kernel">
     <primary sortas="a-Linux">Linux</primary>
     <secondary>tools</secondary>
@@ -58,17 +75,18 @@
     <para>There are several ways to configure the kernel options. Usually,
     This is done through a menu-driven interface, for example:</para>
 
-<screen role="nodump"><userinput>make ARCH=<replaceable>x86</replaceable> CROSS_COMPILE=$LFS_TGT- menuconfig</userinput></screen>
+<screen role="nodump"><userinput>make ARCH=<replaceable>arm64</replaceable> CROSS_COMPILE=$LFS_TGT- menuconfig</userinput></screen>
 
     <variablelist>
       <title>The meaning of make environment variables:</title>
 
       <varlistentry>
-        <term><command>ARCH=x86</command></term>
+        <term><command>ARCH=arm64</command></term>
         <listitem>
           <para>Configure the kernel for running on the target machine.
-          Replace <replaceable>x86</replaceable> with a value suitable
-          for your target machine if it's not a 32-bit or 64-bit x86.</para>
+          The default in this fork is <literal>arm64</literal> for the
+          Xiaomi Pad 6S Pro.  Replace <replaceable>arm64</replaceable> with a
+          value suitable for another target.</para>
         </listitem>
       </varlistentry>
 
@@ -108,13 +126,13 @@
     <note>
     
       <para>A good starting place for setting up the kernel configuration is to
-      run <command>make ARCH=x86 CROSS_COMPILE=$LFS_TGT- defconfig</command>. This will set the base
+      run <command>make ARCH=arm64 CROSS_COMPILE=$LFS_TGT- defconfig</command>. This will set the base
       configuration to a good state that takes your target system architecture
       into account.</para>
 
     </note>
 
-      <para>Read <xref linkend='ch-bootable-kernel'/> for more information
+      <para>Read <xref linkend='chapter-sheng-kernel'/> for more information
       about kernel configuration.  You should enable or disable some kernel
       configuration options now:</para>
 
@@ -143,7 +161,7 @@
               others, you may violate GPL.  It's recommended to remove the
               temporary kernel image after you've successfully boot your LFS
               system with the new kernel image, which will be installed in
-              <xref linkend="ch-bootable-kernel"/>.
+              <xref linkend="chapter-sheng-kernel"/>.
             </para>
           </note>
         </listitem>
@@ -162,7 +180,7 @@
           <filename class="directory">$LFS/lib/filename</filename> will be
           copied to the target machine along with the system, so kernel and
           kernel modules which will be built in
-          <xref linkend="ch-bootable-kernel"/> can load them without
+          <xref linkend="chapter-sheng-kernel"/> can load them without
           <parameter>CONFIG_EXTRA_FIRMWARE</parameter>.</para>
         </listitem>
       </varlistentry>
@@ -196,12 +214,12 @@
 
     <para>Compile the kernel image:</para>
 
-<screen><userinput remap="make">make ARCH=x86 CROSS_COMPILE=$LFS_TGT-</userinput></screen>
+<screen><userinput remap="make">make ARCH=arm64 CROSS_COMPILE=$LFS_TGT-</userinput></screen>
 
     <para>Install the kernel image into the
     <filename class="directory">$LFS/boot</filename> directory:</para>
 
-  <screen><userinput remap="install">install -vm644 arch/x86/boot/bzImage $LFS/boot/vmlinuz</userinput></screen>
+  <screen><userinput remap="install">install -vm644 arch/arm64/boot/Image $LFS/boot/vmlinuz</userinput></screen>
 
   </sect2>
 
@@ -209,7 +227,7 @@
     <title/>
 
     <para>Details on this package are located in
-    <xref linkend="contents-kernel" role="."/></para>
+    <xref linkend="chapter-sheng-kernel" role="."/></para>
 
   </sect2>
 

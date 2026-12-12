@@ -31,6 +31,16 @@ hand, several packages in BLFS now need more than 4 GB of RAM to be built
 and/or to run; if you plan to use LFS as a desktop, the LFS authors
 recommend building a 64-bit system.</para>
 
+<note id="sheng-architecture">
+  <para>This fork targets a specific ARM64 device, the Xiaomi Pad 6S Pro
+  (sheng).  The default target triplet in
+  <xref linkend="ch-preps-settingenviron"/> is therefore
+  <literal>aarch64-lfs-linux-gnu</literal>, and the kernel architecture is
+  <literal>arm64</literal>.  The x86 and x86_64 examples in the inherited
+  CLFS chapters are still useful for reference but do not apply to sheng.
+  See <xref linkend="chapter-sheng-intro"/>.</para>
+</note>
+
 <para>The default 64-bit build that results from LFS is a
 <quote>pure</quote> 64-bit system. That is, it supports 64-bit executables
 only. Building a <quote>multi-lib</quote> system requires compiling many

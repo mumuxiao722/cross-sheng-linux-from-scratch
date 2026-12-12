@@ -32,6 +32,12 @@ done</userinput></screen>
   building for one of those targets, create it as
   <systemitem class="username">root</systemitem>:</para>
 
+  <note id="sheng-no-lib64">
+    <para>The sheng target is <literal>aarch64</literal>, which does not use
+    the x86_64 <filename class="directory">/lib64</filename> compatibility
+    directory.  Skip the command below for sheng.</para>
+  </note>
+
 <screen><userinput>mkdir -pv $LFS/lib64</userinput></screen>
 
   <para>Programs in <xref linkend="chapter-temporary-tools"/> will be compiled

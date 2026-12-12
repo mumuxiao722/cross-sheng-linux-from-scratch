@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="chapter-sheng-kernel" role="wrap">
+  <?dbhtml filename="kernel.html"?>
+
+  <sect1info condition="script">
+    <productname>kernel</productname>
+    <productnumber>&linux-version;</productnumber>
+    <address>&linux-url;</address>
+  </sect1info>
+
+  <title>Linux-&linux-version;-SM8550</title>
+
+  <indexterm zone="chapter-sheng-kernel">
+    <primary sortas="a-Linux">Linux</primary>
+  </indexterm>
+
+  <sect2 role="package">
+    <title/>
+
+    <para>The Linux package contains the Linux kernel.</para>
+
+    <para>For the sheng target this is the mainline
+    <application>sm8550-mainline</application> tree with the Xiaomi Pad 6S
+    Pro device tree.  It is built with GCC, exactly like the rest of the
+    system.  The source archive is downloaded with the package list in
+    <xref linkend="chapter-getting-materials"/>.</para>
+
+    <segmentedlist>
+      <segtitle>&buildtime;</segtitle>
+      <segtitle>&diskspace;</segtitle>
+
+      <seglistitem>
+        <seg>&linux-knl-sbu;</seg>
+        <seg>&linux-knl-du;</seg>
+      </seglistitem>
+    </segmentedlist>
+
+  </sect2>
+
+  <sect2 role="installation">
+    <title>Installation of the kernel</title>
+
+    <para>Building the kernel involves a few steps&mdash;configuration,
+    compilation, and installation.  Read the <filename>README</filename> file
+    in the kernel source tree for alternative methods to the way this book
+    configures the kernel.</para>
+
+    <important>
+      <para>Building the kernel for the first time is one of the most
+      challenging tasks in LFS.  Getting it right depends on the specific
+      hardware for the target system and your specific needs.  There are
+      almost 12,000 configuration items available for the kernel although
+      only about a third of them are needed for most systems.  The editors
+      recommend that users not familiar with this process follow the
+      procedures below fairly closely.  The objective is to get an initial
+      system to a point where you can log in at the command line when you
+      reboot later in <xref linkend="ch-finish-reboot"/>.  At this point
+      optimization and customization is not a goal.</para>
+
+      <para>For general information on kernel configuration see
+      <ulink url="&hints-root;kernel-configuration.txt"/>.  Additional
+      information about configuring and building the kernel can be found at
+      <ulink url="&anduin-sources;/kernel-nutshell/"/>.  These references are
+      a bit dated, but still give a reasonable overview of the process.</para>
+
+      <para>If all else fails, you can ask for help on the
+      <ulink url="https://www.linuxfromscratch.org/mail.html">lfs-support</ulink>
+      mailing list.  Note that subscribing is required in order for the list
+      to avoid spam.</para>
+    </important>
+
+    <para>Prepare for compilation by running the following command:</para>
+
+<screen><userinput remap="pre">make mrproper</userinput></screen>
+
+    <para>This ensures that the kernel tree is absolutely clean.  The kernel
+    team recommends that this command be issued prior to each kernel
+    compilation.  Do not rely on the source tree being clean after
+    un-tarring.</para>
+
+    <para>There are several ways to configure the kernel options.  Usually,
+    this is done through a menu-driven interface, for example:</para>
+
+<screen role="nodump"><userinput>make menuconfig</userinput></screen>
+
+    <variablelist>
+      <title>The meaning of optional make environment variables:</title>
+
+      <varlistentry>
+        <term><parameter>LANG=&lt;host_LANG_value&gt; LC_ALL=</parameter></term>
+        <listitem>
+          <para>This establishes the locale setting to the one used on the
+          host.  This may be needed for a proper menuconfig ncurses interface
+          line drawing on a UTF-8 linux text console.</para>
+
+          <para>If used, be sure to replace
+          <replaceable>&lt;host_LANG_value&gt;</replaceable> by the value of
+          the <envar>$LANG</envar> variable from your host.  You can
+          alternatively use instead the host's value of <envar>$LC_ALL</envar>
+          or <envar>$LC_CTYPE</envar>.</para>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry>
+        <term><command>make menuconfig</command></term>
+        <listitem>
+          <para>This launches an ncurses menu-driven interface.  For other
+          (graphical) interfaces, type <command>make help</command>.</para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+
+    <note>
+      <?dbfo keep-together="auto"?>
+      <para>A good starting place for setting up the kernel configuration is
+      to run <command>make defconfig</command>.  This will set the base
+      configuration to a good state that takes your current system
+      architecture into account.</para>
+
+      <para>The configuration must at least cover the sheng hardware, or the
+      system will not boot or will come up without display, storage or
+      input:</para>
+
+      <itemizedlist>
+        <listitem><para>the Qualcomm SM8550 platform and the
+        <filename>sm8550-xiaomi-sheng</filename> device tree;</para></listitem>
+        <listitem><para>the UFS host controller
+        (<parameter>CONFIG_SCSI_UFSHCD</parameter> and
+        <parameter>CONFIG_SCSI_UFS_QCOM</parameter>);</para></listitem>
+        <listitem><para>ext4 (<parameter>CONFIG_EXT4_FS</parameter>),
+        devtmpfs (<parameter>CONFIG_DEVTMPFS</parameter>) and automount of
+        devtmpfs (<parameter>CONFIG_DEVTMPFS_MOUNT</parameter>);</para></listitem>
+        <listitem><para>DRM/MSM display, the panel and the backlight
+        drivers;</para></listitem>
+        <listitem><para>input: touchscreen, GPIO keys and USB
+        HID;</para></listitem>
+        <listitem><para>USB: dwc3, Type-C and the role switch;</para></listitem>
+        <listitem><para>WLAN and Bluetooth (ath11k/ath12k and the matching
+        Bluetooth transport);</para></listitem>
+        <listitem><para>QRTR, rpmsg and the Qualcomm remoteproc drivers used
+        by the sensor, charger and audio stacks;</para></listitem>
+        <listitem><para>ASoC/QDSP6 audio;</para></listitem>
+        <listitem><para>cgroup v2 (<parameter>CONFIG_CGROUPS</parameter> and
+        <parameter>CONFIG_MEMCG</parameter>).</para></listitem>
+      </itemizedlist>
+
+      <para>The
+      <ulink url="https://github.com/ianchb/debian-sheng/blob/master/sm8550.config">
+      debian-sheng <filename>sm8550.config</filename></ulink> can be used as
+      a hint for the exact symbols.  It is not a required input: some of its
+      options enable Rust components, so loading that configuration directly
+      requires <ulink url="&blfs-sheng-book;general/rust.html">Rust</ulink>
+      from BLFS.  A configuration created from <command>menuconfig</command>
+      and built with GCC does not need Rust.</para>
+    </note>
+
+    <para>Enable some additional features for a 64-bit ARM system.  In
+    <command>menuconfig</command>, enable them in the order of
+    <parameter>CONFIG_PCI</parameter> first, then
+    <parameter>CONFIG_PCI_MSI</parameter>, and at last
+    <parameter>CONFIG_IOMMU_SUPPORT</parameter> and
+    <parameter>CONFIG_ARM_SMMU</parameter>, because an option only shows up
+    after its dependencies are selected.</para>
+
+    <para>Some kernel documentation recommends creating a symlink from
+    <filename class="symlink">/usr/src/linux</filename> pointing to the
+    kernel source directory.  This is specific to kernels prior to the 2.6
+    series and <emphasis>must not</emphasis> be created on an LFS system as
+    it can cause problems for packages you may wish to build once your base
+    LFS system is complete.</para>
+
+    <para>There are several other options that may be desired depending on
+    the requirements for the system.  For a list of options needed for BLFS
+    packages, see the <ulink
+    url="&lfs-root;blfs/view/&short-version;/longindex.html#kernel-config-index">BLFS
+    Index of Kernel Settings</ulink>.</para>
+
+    <variablelist>
+      <title>The rationale for some of the above configuration items:</title>
+
+      <varlistentry>
+        <term><parameter>Randomize the address of the kernel image (KASLR)</parameter></term>
+        <listitem>
+          <para>Enable ASLR for the kernel image, to mitigate some attacks
+          based on fixed addresses of sensitive data or code in the
+          kernel.</para>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry>
+        <term><parameter>Compile the kernel with warnings as errors</parameter></term>
+        <listitem>
+          <para>This may cause a build failure if the compiler and/or
+          configuration are different from those of the kernel
+          developers.</para>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry>
+        <term><parameter>Strong Stack Protector</parameter></term>
+        <listitem>
+          <para>Enable SSP for the kernel.  We've enabled it for the entire
+          userspace with <parameter>--enable-default-ssp</parameter>
+          configuring GCC, but the kernel does not use the GCC default
+          setting for SSP.  We enable it explicitly here.</para>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry>
+        <term><parameter>Support for uevent helper</parameter></term>
+        <listitem>
+          <para>Having this option set may interfere with device management
+          when using Udev.</para>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry>
+        <term><parameter>Maintain a devtmpfs</parameter></term>
+        <listitem>
+          <para>This will create automated device nodes which are populated
+          by the kernel, even without Udev running.  Udev then runs on top of
+          this, managing permissions and adding symlinks.  This configuration
+          item is required for all users of Udev.</para>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry>
+        <term><parameter>Automount devtmpfs at /dev</parameter></term>
+        <listitem>
+          <para>This will mount the kernel view of the devices on
+          <filename class="directory">/dev</filename> upon switching to the
+          root filesystem, just before starting init.</para>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry>
+        <term><parameter>Enable legacy fbdev support for your modesetting
+        driver</parameter> and <parameter>Framebuffer Console
+        support</parameter></term>
+        <listitem>
+          <para>These are needed to display the Linux console on a GPU driven
+          by a DRM driver.  As <option>CONFIG_DRM</option> is enabled, these
+          two options should be enabled as well or the display stays blank
+          once the MSM driver takes over.</para>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry>
+        <term><parameter>Display a user-friendly message when a kernel panic
+        occurs</parameter></term>
+        <listitem>
+          <para>This makes the kernel display the message through a running
+          DRM driver if a panic happens.  With the MSM driver loaded, this is
+          often the only way to read the last kernel messages on the
+          tablet's panel.  Set the panic screen formatter to
+          <literal>kmsg</literal> so the last kernel message lines are shown
+          instead of only a short user friendly message.</para>
+        </listitem>
+      </varlistentry>
+
+    </variablelist>
+
+    <para>Alternatively, <command>make oldconfig</command> may be more
+    appropriate in some situations.  See the <filename>README</filename> file
+    for more information.</para>
+
+    <para>Compile the kernel image, modules and device trees:</para>
+
+<screen><userinput remap="make">make ARCH=arm64 -j$(nproc) Image Image.gz modules dtbs</userinput></screen>
+
+    <para>If you are cross-compiling, add
+    <literal>CROSS_COMPILE=aarch64-lfs-linux-gnu-</literal> and make sure the
+    host GCC cross compiler is in <envar>PATH</envar>.  A native build on the
+    ARM64 target does not need a prefix.</para>
+
+    <para>If using kernel modules, module configuration in
+    <filename class="directory">/etc/modprobe.d</filename> may be required.
+    Information pertaining to modules and kernel configuration is located in
+    <xref linkend="ch-config-udev"/> and in the kernel documentation in the
+    <filename class="directory">linux-&linux-version;/Documentation</filename>
+    directory.  Also, <ulink role='man'
+    url='&man;modprobe.d.5'>modprobe.d(5)</ulink> may be of interest.</para>
+
+    <para>Unless module support has been disabled in the kernel
+    configuration, install the modules with:</para>
+
+<screen><userinput remap="install">make ARCH=arm64 modules_install</userinput></screen>
+
+    <para>After kernel compilation is complete, additional steps are required
+    to complete the installation.  Some files need to be copied to the
+    <filename class="directory">/boot</filename> directory.  The kernel
+    release string is needed by the following commands:</para>
+
+<screen><userinput remap="install">KREL=$(make ARCH=arm64 -s kernelrelease)
+
+rm -fv /usr/lib/modules/$KREL/build
+rm -fv /usr/lib/modules/$KREL/source</userinput></screen>
+
+    <para>The path to the kernel image may vary depending on the platform
+    being used.  The filename below can be changed to suit your taste, but the
+    stem of the filename should be <emphasis>vmlinuz</emphasis> to be
+    compatible with the automatic setup of the boot process.  The following
+    command installs the ARM64 image:</para>
+
+<screen><userinput remap="install">install -Dm644 arch/arm64/boot/Image /boot/vmlinuz-$KREL</userinput></screen>
+
+    <para><filename>System.map</filename> is a symbol file for the kernel.  It
+    maps the function entry points of every function in the kernel API, as
+    well as the addresses of the kernel data structures for the running
+    kernel.  It is used as a resource when investigating kernel problems.
+    Issue the following command to install the map file:</para>
+
+<screen><userinput remap="install">install -Dm644 System.map /boot/System.map-$KREL</userinput></screen>
+
+    <para>The kernel configuration file <filename>.config</filename> produced
+    by the <command>make menuconfig</command> step above contains all the
+    configuration selections for the kernel that was just compiled.  It is a
+    good idea to keep this file for future reference:</para>
+
+<screen><userinput remap="install">install -Dm644 .config /boot/config-$KREL</userinput></screen>
+
+    <para>Install the documentation for the Linux kernel:</para>
+
+<screen><userinput remap="install">install -d /usr/share/doc/linux-$KREL
+cp -r Documentation/* /usr/share/doc/linux-$KREL</userinput></screen>
+
+    <para>The sheng device tree must be installed where U-Boot and the kernel
+    can find it.  The version-less copies in
+    <filename class="directory">/boot/sheng</filename> are the ones used by
+    <filename>extlinux.conf</filename>:</para>
+
+<screen><userinput remap="install">install -Dm644 arch/arm64/boot/dts/qcom/sm8550-xiaomi-sheng.dtb \
+    /boot/sm8550-xiaomi-sheng-$KREL.dtb
+install -Dm644 arch/arm64/boot/dts/qcom/sm8550-xiaomi-sheng.dtb \
+    /usr/lib/modules/$KREL/dtb/qcom/sm8550-xiaomi-sheng.dtb
+
+install -d /boot/sheng
+install -m644 /boot/vmlinuz-$KREL /boot/sheng/vmlinuz
+install -m644 /boot/sm8550-xiaomi-sheng-$KREL.dtb /boot/sheng/sheng.dtb
+install -m644 arch/arm64/boot/Image.gz /boot/Image.gz-$KREL
+
+depmod -a "$KREL"</userinput></screen>
+
+    <para>This build does not run an initramfs generator.  If the storage,
+    root filesystem and display drivers are built in, the system boots
+    directly.  Otherwise, build an initramfs before booting.</para>
+
+    <para>It is important to note that the files in the kernel source
+    directory are not owned by <emphasis>root</emphasis>.  Whenever a package
+    is unpacked as user <emphasis>root</emphasis> (like we did inside
+    chroot), the files have the user and group IDs of whatever they were on
+    the packager's computer.  This is usually not a problem for any other
+    package to be installed because the source tree is removed after the
+    installation.  However, the Linux source tree is often retained for a
+    long time.  Because of this, there is a chance that whatever user ID the
+    packager used will be assigned to somebody on the machine.  That person
+    would then have write access to the kernel source.</para>
+
+    <note>
+      <para>In many cases, the configuration of the kernel will need to be
+      updated for packages that will be installed later in BLFS.  Unlike
+      other packages, it is not necessary to remove the kernel source tree
+      after the newly built kernel is installed.</para>
+
+      <para>If the kernel source tree is going to be retained, run
+      <command>chown -R 0:0</command> on the
+      <filename class="directory">linux-&linux-version;</filename> directory
+      to ensure all files are owned by user
+      <emphasis>root</emphasis>.</para>
+
+      <para>If you are updating the configuration and rebuilding the kernel
+      from a retained kernel source tree, normally you should
+      <emphasis role='bold'>not</emphasis> run the
+      <command>make mrproper</command> command.  The command would purge the
+      <filename>.config</filename> file and all the
+      <filename class='extension'>.o</filename> files from the previous
+      build.  Despite it being easy to restore <filename>.config</filename>
+      from the copy in <filename class='directory'>/boot</filename>, purging
+      all the <filename class='extension'>.o</filename> files is still a
+      waste: for a simple configuration change, often only a few
+      <filename class='extension'>.o</filename> files need to be (re)built
+      and the kernel build system will correctly skip other
+      <filename class='extension'>.o</filename> files if they are not
+      purged.</para>
+
+      <para>On the other hand, if you've upgraded GCC, you should run
+      <command>make clean</command> to purge all the
+      <filename class='extension'>.o</filename> files from the previous
+      build, or the new build may fail.</para>
+    </note>
+
+  </sect2>
+
+  <sect2 id="conf-modprobe" role="configuration">
+    <title>Configuring Linux Module Load Order</title>
+
+    <indexterm zone="conf-modprobe">
+      <primary sortas="e-/etc/modprobe.d/usb.conf">/etc/modprobe.d/usb.conf</primary>
+    </indexterm>
+
+    <para>Most of the time Linux modules are loaded automatically, but
+    sometimes they need some specific direction.  The program that loads
+    modules, <command>modprobe</command> or <command>insmod</command>, uses
+    <filename>/etc/modprobe.d/usb.conf</filename> for this purpose.  This
+    file needs to be created so that if the USB drivers (ehci_hcd, ohci_hcd
+    and uhci_hcd) have been built as modules, they will be loaded in the
+    correct order; ehci_hcd needs to be loaded prior to ohci_hcd and uhci_hcd
+    in order to avoid a warning being output at boot time.</para>
+
+    <para>Create a new file <filename>/etc/modprobe.d/usb.conf</filename> by
+    running the following:</para>
+
+<screen><userinput>install -v -m755 -d /etc/modprobe.d
+cat &gt; /etc/modprobe.d/usb.conf &lt;&lt; "EOF"
+<literal># Begin /etc/modprobe.d/usb.conf
+
+install ohci_hcd /sbin/modprobe ehci_hcd ; /sbin/modprobe -i ohci_hcd ; true
+install uhci_hcd /sbin/modprobe ehci_hcd ; /sbin/modprobe -i uhci_hcd ; true
+
+# End /etc/modprobe.d/usb.conf</literal>
+EOF</userinput></screen>
+
+  </sect2>
+
+  <sect2 id="contents-kernel" role="content">
+    <title>Contents of Linux</title>
+
+    <segmentedlist>
+      <segtitle>Installed files</segtitle>
+      <segtitle>Installed directories</segtitle>
+
+      <seglistitem>
+        <seg>config-&linux-version;,
+        vmlinuz-&linux-version;,
+        System.map-&linux-version;,
+        Image.gz-&linux-version;,
+        and sm8550-xiaomi-sheng-&linux-version;.dtb</seg>
+        <seg>/usr/lib/modules, /boot/sheng,
+        and /usr/share/doc/linux-&linux-version;</seg>
+      </seglistitem>
+    </segmentedlist>
+
+    <variablelist>
+      <bridgehead renderas="sect3">Short Descriptions</bridgehead>
+      <?dbfo list-presentation="list"?>
+      <?dbhtml list-presentation="table"?>
+
+      <varlistentry id="config">
+        <term><filename>config-&linux-version;</filename></term>
+        <listitem>
+          <para>Contains all the configuration selections for the kernel</para>
+          <indexterm zone="chapter-sheng-kernel config">
+            <primary sortas="e-/boot/config">/boot/config-&linux-version;</primary>
+          </indexterm>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry id="lfskernel">
+        <term><filename>vmlinuz-&linux-version;</filename></term>
+        <listitem>
+          <para>The engine of the Linux system.  When turning on the
+          computer, the kernel is the first part of the operating system that
+          gets loaded.  It detects and initializes all components of the
+          computer's hardware, then makes these components available as a
+          tree of files to the software and turns a single CPU into a
+          multitasking machine capable of running scores of programs
+          seemingly at the same time</para>
+          <indexterm zone="chapter-sheng-kernel lfskernel">
+            <primary sortas="b-lfskernel">lfskernel-&linux-version;</primary>
+          </indexterm>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry id="System.map">
+        <term><filename>System.map-&linux-version;</filename></term>
+        <listitem>
+          <para>A list of addresses and symbols; it maps the entry points and
+          addresses of all the functions and data structures in the kernel</para>
+          <indexterm zone="chapter-sheng-kernel System.map">
+            <primary sortas="e-/boot/System.map">/boot/System.map-&linux-version;</primary>
+          </indexterm>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry id="sheng-dtb">
+        <term><filename>sm8550-xiaomi-sheng-&linux-version;.dtb</filename></term>
+        <listitem>
+          <para>The device tree blob describing the Xiaomi Pad 6S Pro
+          hardware; U-Boot passes it to the kernel at boot time</para>
+          <indexterm zone="chapter-sheng-kernel sheng-dtb">
+            <primary sortas="e-/boot/sm8550-xiaomi-sheng">/boot/sm8550-xiaomi-sheng-&linux-version;.dtb</primary>
+          </indexterm>
+        </listitem>
+      </varlistentry>
+
+    </variablelist>
+
+  </sect2>
+
+</sect1>

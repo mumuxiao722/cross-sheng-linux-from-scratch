@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-keyboard">
+  <?dbhtml filename="keyboard.html"?>
+
+  <title>Xiaomi-sheng-keyboard-helper-&sheng-keyboard-helper-version;</title>
+
+  <para>This helper restores fold-angle input control for the Xiaomi keyboard cover
+  and synchronizes the microphone mute LED with PipeWire.</para>
+
+  <para>Required: <ulink url="&blfs-sheng-book;general/glib2.html">GLib</ulink>
+  and <ulink url="&blfs-sheng-book;multimedia/pipewire.html">PipeWire</ulink>
+  utilities for the microphone LED.</para>
+
+<screen><userinput>tar -xf xiaomi-sheng-keyboard-helper-&sheng-keyboard-helper-version;.tar.gz
+cd xiaomi-sheng-keyboard-helper-&sheng-keyboard-helper-version;
+make
+
+install -Dm755 build/xiaomi-sheng-keyboard-helper \
+    /usr/libexec/xiaomi-sheng-keyboard-helper
+install -Dm644 systemd/xiaomi-sheng-keyboard-helper-angle.service \
+    /usr/lib/systemd/system/xiaomi-sheng-keyboard-helper-angle.service
+install -Dm644 systemd-user/xiaomi-sheng-keyboard-helper-micmute.service \
+    /usr/lib/systemd/user/xiaomi-sheng-keyboard-helper-micmute.service
+sed -i '/^\[Service\]/a Environment=LC_ALL=C LANG=C' \
+    /usr/lib/systemd/user/xiaomi-sheng-keyboard-helper-micmute.service
+install -Dm644 udev/90-xiaomi-sheng-keyboard-helper.rules \
+    /usr/lib/udev/rules.d/90-xiaomi-sheng-keyboard-helper.rules
+udevadm control --reload</userinput></screen>
+
+  <para>The <envar>LC_ALL=C</envar> line is important: the helper parses
+  <command>pactl</command> output, which is localized and otherwise leaves the
+  microphone LED out of sync.</para>
+</sect1>

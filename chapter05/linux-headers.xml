@@ -24,8 +24,9 @@
   <sect2 role="package">
     <title/>
 
-    <para>The Linux API Headers (in linux-&linux-version;.tar.xz) expose the
-    kernel's API for use by Glibc.</para>
+    <para>The Linux API Headers (in the
+    <filename>sm8550-mainline-&linux-version;.tar.gz</filename> archive)
+    expose the kernel's API for use by Glibc.</para>
 
     <segmentedlist>
       <segtitle>&buildtime;</segtitle>
@@ -56,10 +57,9 @@
     used, because it requires <application>rsync</application>, which may not
     be available. The headers are first placed in
     <filename class="directory">./usr</filename>, then copied to the needed
-    location.  Replace <replaceable>x86</replaceable> with a value suitable
-    for your target machine if it's not a 32-bit or 64-bit x86:</para>
+    location.  The sheng target uses the ARM64 architecture:</para>
 
-<screen><userinput remap="make">make headers ARCH=<replaceable>x86</replaceable>
+<screen><userinput remap="make">make headers ARCH=arm64
 find usr/include -type f ! -name '*.h' -delete
 </userinput><userinput remap="install">cp -rv usr/include $LFS/usr</userinput></screen>
 

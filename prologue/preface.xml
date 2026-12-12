@@ -11,6 +11,15 @@
 
   <title>Preface</title>
 
+  <warning id="sheng-book-warning">
+    <para>This fork adds an <emphasis role="strong">experimental</emphasis>
+    Xiaomi Pad 6S Pro (sheng) port to the CLFS book.  The sheng chapters are
+    documented from community projects and RPM packaging, but they have not
+    been validated as a complete end-to-end build.  Flashing the result can
+    destroy data or leave the device unbootable.  See
+    <xref linkend="chapter-sheng-intro"/> before starting.</para>
+  </warning>
+
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="foreword.xml"/>
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="audience.xml"/>
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="architecture.xml"/>

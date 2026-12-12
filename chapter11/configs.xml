@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-configs">
+  <?dbhtml filename="configs.html"?>
+
+  <title>Sheng-configs</title>
+
+  <para>This package contains the system configuration that makes the hardware
+  usable: WLAN bring-up, the persist mount, Bluetooth MAC handling, suspend
+  tuning and a few service drop-ins.  The upstream archive ships this
+  directory as
+  <filename class="directory">sheng-fedora-configs</filename>; extract or
+  rename it to <filename class="directory">sheng-configs</filename> before
+  running the commands below.</para>
+
+  <para>Required: <ulink url="https://github.com/linux-msm/qbootctl">qbootctl</ulink>
+  for the boot slot drop-in.</para>
+
+<screen><userinput>cd sheng-configs
+
+install -d /usr/lib/modprobe.d /usr/lib/modules-load.d \
+          /usr/lib/NetworkManager/conf.d /usr/lib/sysctl.d \
+          /usr/lib/tmpfiles.d /usr/lib/systemd/system \
+          /usr/lib/systemd/system-shutdown \
+          /usr/lib/systemd/system/getty@tty1.service.d \
+          /usr/lib/systemd/system/qbootctl.service.d \
+          /usr/lib/systemd/system/rmtfs.service.d \
+          /usr/lib/systemd/system/waydroid-container.service.d \
+          /usr/libexec
+
+cat &gt; /usr/lib/modprobe.d/sheng-wlan.conf &lt;&lt; "EOF"
+<literal># sheng-wlan.service loads WLAN after the persist mount is ready.
+blacklist ath12k_wifi7
+# options cfg80211 ieee80211_regdom=CN</literal>
+EOF
+
+cat &gt; /usr/lib/modules-load.d/modules.conf &lt;&lt; "EOF"
+<literal>uhid
+uinput
+hidp
+ntsync</literal>
+EOF
+
+cat &gt; /usr/lib/NetworkManager/conf.d/99-sheng-wifi-mac-addr.conf &lt;&lt; "EOF"
+<literal># NetworkManager &gt;= 1.56 ships 22-wifi-mac-addr.conf defaulting Wi-Fi to a
+# generated stable-ssid MAC.  Override it: the kernel restores the factory
+# address from persist (see sheng-wlan.service), and that is what should go
+# on air.
+[connection.99-sheng-wifi-mac-addr]
+match-device=type:wifi
+wifi.cloned-mac-address=permanent
+
+[.config]
+enable=nm-version-min:1.45</literal>
+EOF
+
+cat &gt; /usr/lib/sysctl.d/99-quiet-console.conf &lt;&lt; "EOF"
+<literal>kernel.printk = 3 4 1 3</literal>
+EOF
+
+install -Dm644 usr/lib/systemd/system/mnt-persist.mount \
+    /usr/lib/systemd/system/mnt-persist.mount
+install -Dm644 usr/lib/systemd/system/sheng-wlan.service \
+    /usr/lib/systemd/system/sheng-wlan.service
+install -Dm644 usr/lib/systemd/system/bootmac-fix-bluetooth.service \
+    /usr/lib/systemd/system/bootmac-fix-bluetooth.service
+install -Dm644 usr/lib/systemd/system/sheng-suspend-tuning.service \
+    /usr/lib/systemd/system/sheng-suspend-tuning.service
+install -Dm644 usr/lib/systemd/system/getty@tty1.service.d/autologin.conf \
+    /usr/lib/systemd/system/getty@tty1.service.d/autologin.conf
+install -Dm644 usr/lib/systemd/system/qbootctl.service.d/wait-for-partitions.conf \
+    /usr/lib/systemd/system/qbootctl.service.d/wait-for-partitions.conf
+install -Dm644 usr/lib/systemd/system/rmtfs.service.d/10-sheng-no-rproc-sync.conf \
+    /usr/lib/systemd/system/rmtfs.service.d/10-sheng-no-rproc-sync.conf
+install -Dm644 usr/lib/systemd/system/waydroid-container.service.d/99-clean-stop.conf \
+    /usr/lib/systemd/system/waydroid-container.service.d/99-clean-stop.conf
+install -Dm644 usr/lib/tmpfiles.d/99-sheng-x11-unix.conf \
+    /usr/lib/tmpfiles.d/99-sheng-x11-unix.conf
+install -Dm755 usr/lib/systemd/system-shutdown/f2fs-root-shutdown \
+    /usr/lib/systemd/system-shutdown/f2fs-root-shutdown
+install -Dm755 usr/libexec/bootmac-fix /usr/libexec/bootmac-fix
+install -Dm755 usr/libexec/sheng-suspend-tuning \
+    /usr/libexec/sheng-suspend-tuning
+
+install -d /usr/lib/firmware/ath12k/WCN7850/hw2.0 \
+          /odm/etc/sensors /mnt/vendor
+ln -sfn /mnt/persist/kiwi_v2/wlan_mac.bin \
+    /usr/lib/firmware/ath12k/WCN7850/hw2.0/wlan_mac.bin
+ln -sfn /usr/share/qcom/sm8550/Xiaomi/sheng/config \
+    /odm/etc/sensors/config
+ln -sfn /mnt/persist /mnt/vendor/persist
+
+udevadm control --reload</userinput></screen>
+
+  <para>The <filename>/mnt/persist</filename> mount is part of the Android
+  partition layout.  If your installation does not preserve the persist
+  partition, the factory Wi-Fi MAC is unavailable and the driver falls back to
+  a random address.  The WLAN service treats the MAC check as best effort so
+  that Wi-Fi still works in that case.</para>
+
+  <para>Enable the units manually as shown in
+  <xref linkend="chapter-sheng-boot-services"/>.</para>
+</sect1>

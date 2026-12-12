@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-firmware">
+  <?dbhtml filename="firmware.html"?>
+
+  <title>Xiaomi-sheng-firmware</title>
+
+  <para>This package installs the GPU, DSP, audio topology, touchscreen,
+  Wi-Fi, Bluetooth and fingerprint firmware.  The kernel and several
+  userspace daemons will not work without it.</para>
+
+<screen><userinput>tar -xf sheng-firmware-master.tar.gz
+cd sheng-firmware-master
+
+install -d /usr/lib/firmware/qcom/sm8550/sheng
+install -m644 qcom/a740_sqe.fw qcom/gmu_gen70200.bin \
+    /usr/lib/firmware/qcom/
+cp -a qcom/sm8550/sheng/. /usr/lib/firmware/qcom/sm8550/sheng/
+install -m644 qcom/sm8550/Xiaomi-Pad6SPro-tplg.bin \
+    /usr/lib/firmware/qcom/sm8550/
+
+for dir in cirrus novatek nanosic ath12k qca; do
+    install -d /usr/lib/firmware/$dir
+    cp -a $dir/. /usr/lib/firmware/$dir/
+done
+
+install -Dm644 fpcsheng.elf /usr/lib/firmware/fpcsheng.elf
+find /usr/lib/firmware/qcom /usr/lib/firmware/cirrus \
+     /usr/lib/firmware/novatek /usr/lib/firmware/nanosic \
+     /usr/lib/firmware/ath12k /usr/lib/firmware/qca \
+     /usr/lib/firmware/fpcsheng.elf \
+     -type f -exec chmod 0644 {} +</userinput></screen>
+
+  <para>The Wi-Fi MAC address is not part of this package.  The
+  <application>sheng-configs</application> package links
+  <filename>/mnt/persist/kiwi_v2/wlan_mac.bin</filename> into the ath12k
+  firmware directory so that the factory MAC can be read from the persist
+  partition.</para>
+</sect1>

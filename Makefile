@@ -11,12 +11,12 @@ else
 endif
 
 ifndef REV
-  REV = sysv
+  REV = systemd
 endif
 
 ifneq ($(REV), sysv)
   ifneq ($(REV), systemd)
-    $(error REV must be 'sysv' (default) or 'systemd'.)
+    $(error REV must be 'sysv' or 'systemd' (default).)
   endif
 endif
 
@@ -52,7 +52,7 @@ book: validate profile-html
 
 	@echo "Running Tidy and obfuscate.sh..."
 	$(Q)for filename in `find $(BASEDIR) -name "*.html"`; do \
-         tidy -config tidy.conf $$filename;           \
+         tidy -config tidy.conf $$filename >/dev/null; \
          /bin/bash obfuscate.sh $$filename;           \
          sed -e "s|text/html|application/xhtml+xml|g" \
              -i $$filename;                           \
@@ -97,7 +97,7 @@ nochunks: validate profile-html
                 $(RENDERTMP)/lfs-html.xml
 
 	@echo "Running Tidy..."
-	$(Q)tidy -config tidy.conf $(BASEDIR)/$(NOCHUNKS_OUTPUT) || test $$? -le 1
+	$(Q)tidy -config tidy.conf $(BASEDIR)/$(NOCHUNKS_OUTPUT) >/dev/null || test $$? -le 1
 
 	@echo "Running obfuscate.sh..."
 	$(Q)bash obfuscate.sh      $(BASEDIR)/$(NOCHUNKS_OUTPUT)
@@ -148,7 +148,7 @@ profile-html:
                 $(RENDERTMP)/lfs-full.xml
 
 DOWNLOADS_DEP = chapter03/packages.xml chapter03/patches.xml \
-                packages.ent patches.ent general.ent
+                packages.ent patches.ent sheng.ent general.ent
 
 wget-list: $(BASEDIR)/wget-list $(BASEDIR)/wget-list-$(REV)
 $(BASEDIR)/wget-list: stylesheets/wget-list.xsl $(DOWNLOADS_DEP)

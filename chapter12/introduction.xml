@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-bootable-introduction">
+  <?dbhtml filename="introduction.html"?>
+
+  <title>Introduction</title>
+
+  <para>This chapter makes the system bootable.  It starts with the
+  <filename>/etc/fstab</filename> file and the sheng kernel, then packs the
+  Android <filename>boot.img</filename> or builds U-Boot, prepares the root
+  filesystem, enables the device services and flashes the Xiaomi Pad 6S Pro.</para>
+
+  <para>GRUB is not used.  The Android bootloader loads
+  <filename>boot.img</filename>, or U-Boot reads
+  <filename>/boot/extlinux/extlinux.conf</filename> from the root filesystem.
+  Both paths are described below.</para>
+</sect1>

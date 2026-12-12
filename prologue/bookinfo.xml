@@ -6,7 +6,9 @@
 ]>
 
 <bookinfo>
-  <title>Linux From Scratch</title>
+  <title>Sheng Linux From Scratch</title>
+  <subtitle>Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</subtitle>
+  <subtitle>Experimental cross build for the Xiaomi Pad 6S Pro (sheng)</subtitle>
   <subtitle>Version &version;</subtitle>
   <subtitle>Published &releasedate;</subtitle>
 

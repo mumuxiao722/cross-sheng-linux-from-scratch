@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-mipps">
+  <?dbhtml filename="mipps-auth.html"?>
+
+  <title>Xiaomi-mipps-auth-&sheng-mipps-auth-version;</title>
+
+  <para>This Python daemon performs the Xiaomi MiPPS/PD handshake that enables
+  fast charging.</para>
+
+<screen><userinput>tar -xf xiaomi-mipps-auth-&sheng-mipps-auth-version;.tar.gz
+cd xiaomi-mipps-auth-&sheng-mipps-auth-version;
+
+install -Dm755 xiaomi-mipps-auth /usr/libexec/xiaomi-mipps-auth
+install -Dm644 xiaomi-mipps-auth.service \
+    /usr/lib/systemd/system/xiaomi-mipps-auth.service
+install -Dm644 90-xiaomi-mipps-auth.rules \
+    /usr/lib/udev/rules.d/90-xiaomi-mipps-auth.rules
+udevadm control --reload</userinput></screen>
+
+  <para>The helper is optional for a basic boot, but it is needed for fast
+  charging.  Enable the service in
+  <xref linkend="chapter-sheng-boot-services"/>.</para>
+</sect1>

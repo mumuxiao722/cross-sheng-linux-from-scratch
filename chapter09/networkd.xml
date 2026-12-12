@@ -123,7 +123,8 @@ EOF</userinput></screen>
 
         <listitem>
           <para>
-            In /boot/grub/grub.cfg, pass the option
+            In the boot image command line or
+            <filename>/extlinux/extlinux.conf</filename>, pass the option
             <option>net.ifnames=0</option> on the kernel command line.
           </para>
         </listitem>

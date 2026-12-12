@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-changes">
+  <?dbhtml filename="changes.html"?>
+
+  <title>How This Fork Differs from CLFS</title>
+
+  <para>Chapters&nbsp;1 to&nbsp;9 are the base CLFS build.  They produce a
+  generic ARM64 LFS system if, and only if, the target architecture and the
+  cross toolchain are adjusted.  The differences below are the ones that
+  matter for sheng.</para>
+
+  <sect2>
+    <title>Target Architecture</title>
+
+    <para>Every cross tool and every package must be built for
+    <literal>aarch64</literal>.  In <xref linkend="ch-preps-settingenviron"/>
+    the target triplet must be:</para>
+
+<screen><userinput>LFS_TGT=aarch64-lfs-linux-gnu</userinput></screen>
+
+    <para>The kernel architecture name is <literal>arm64</literal> (not
+    <literal>aarch64</literal>):</para>
+
+<screen><userinput>ARCH=arm64 CROSS_COMPILE=$LFS_TGT-</userinput></screen>
+
+    <para>An ARM64 system has no <filename class="directory">/lib64</filename>
+    compatibility symlink like x86_64.  Ignore the x86_64-specific snippets in
+    the earlier chapters; they do not apply.</para>
+  </sect2>
+
+  <sect2>
+    <title>Kernel</title>
+
+    <para>The generic LFS kernel is not used.  sheng needs the
+    <application>sm8550-mainline</application> tree with the sheng device
+    tree, the SM8550 configuration fragment, the Iris media patches and the
+    mainline firmware.  The kernel is built with GCC.  See
+    <xref linkend="chapter-sheng-kernel"/>.</para>
+  </sect2>
+
+  <sect2>
+    <title>Boot Loader</title>
+
+    <para>GRUB is not used.  The boot process is either a
+    <filename>boot.img</filename> packed by a small Android-compatible tool,
+    or a U-Boot image built from source and packed the same way.  U-Boot is
+    not taken from a prebuilt release: the source tree and both patches are
+    used, and the image is packed with the upstream AOSP
+    <command>mkbootimg</command>.  See
+    <xref linkend="chapter-sheng-boot"/> and
+    <xref linkend="chapter-sheng-uboot"/>.</para>
+  </sect2>
+
+  <sect2 id="ch-sheng-source-policy">
+    <title>Source-Build Policy</title>
+
+    <para>Every software component is built from source.  The only exceptions
+    are closed vendor blobs: the device firmware package, and the QTEE
+    supplicant/listener binaries in the fingerprint package.  Everything else,
+    including the kernel, U-Boot, device helpers and the patched libfprint, is
+    compiled from source.  Do not substitute prebuilt kernel, U-Boot, rootfs
+    or device-package images for the instructions in this part.</para>
+
+    <para>The patches referenced by the book live in the root of this
+    repository and are linked from the text through GitHub.  They are not
+    hidden build inputs.  The image packer is the unmodified upstream AOSP
+    <command>mkbootimg</command>; it is not vendored here.</para>
+  </sect2>
+
+  <sect2>
+    <title>Extra Packages</title>
+
+    <para>The base LFS system does not contain GLib, QMI, ALSA, Mesa or the
+    other libraries the device packages need.  They come from BLFS; each
+    sheng package section links to the relevant BLFS page when one exists.
+    There is no separate BLFS package chapter in this fork.</para>
+  </sect2>
+
+  <sect2>
+    <title>Root Filesystem and Flashing</title>
+
+    <para>A normal LFS install writes to a disk and uses GRUB.  This fork does
+    not.  sheng installs into an ext4 filesystem that is then flashed with
+    <command>fastboot</command>, or built as an image file first.  The root
+    filesystem is selected by partition label, and the filesystem is grown on
+    first boot with <literal>x-systemd.growfs</literal>.  See
+    <xref linkend="chapter-sheng-boot"/>.</para>
+  </sect2>
+</sect1>

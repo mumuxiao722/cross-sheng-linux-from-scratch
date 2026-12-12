@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-backlight">
+  <?dbhtml filename="backlight.html"?>
+
+  <title>Xiaomi-sheng-keyboard-backlight</title>
+
+  <para>This is a small
+  Python/shell utility that controls the backlight of the official Xiaomi
+  keyboard cover and restores the saved brightness when the keyboard is
+  reattached.</para>
+
+  <para>It is built from source, not from a prebuilt RPM.  Apply the udev/helper
+  patch kept in this repository:</para>
+
+  <itemizedlist>
+    <listitem>
+      <para><ulink url="&sheng-backlight-patch-url;">
+      xiaomi-sheng-keyboard-backlight-pr1.patch</ulink> &mdash; fixes the
+      udev rule to match <literal>ENV{HID_ID}</literal> instead of the invalid
+      bare <literal>HID_ID</literal> key, and adds the missing
+      <filename>kbd-backlight-udev</filename> helper.</para>
+    </listitem>
+  </itemizedlist>
+
+<screen><userinput>tar -xf xiaomi-sheng-keyboard-backlight-main.tar.gz
+cd xiaomi-sheng-keyboard-backlight-main
+patch -Np1 -i ../xiaomi-sheng-keyboard-backlight-pr1.patch
+
+install -Dm755 kbd-backlight        /usr/local/sbin/kbd-backlight
+install -Dm755 kbd-backlight-sync   /usr/local/sbin/kbd-backlight-sync
+install -Dm755 kbd-backlight-udev   /usr/local/sbin/kbd-backlight-udev
+install -Dm644 kbd-backlight-sync.conf \
+    /etc/kbd-backlight-sync.conf
+install -Dm644 kbd-backlight-sync.service \
+    /usr/lib/systemd/user/kbd-backlight-sync.service
+install -Dm644 90-kbd-backlight.rules \
+    /usr/lib/udev/rules.d/90-kbd-backlight.rules
+udevadm control --reload</userinput></screen>
+
+  <para>The helper uses <filename>/etc/kbd-backlight</filename> to remember
+  the last brightness value.  The udev rule restores it when the HID device
+  appears; the user service keeps the state synchronized while the keyboard
+  is connected.</para>
+
+  <note>
+    <para>The upstream project does not ship a conventional build system and
+    its license is not a standard SPDX identifier in the community packaging.
+    This chapter installs only the upstream source files plus the small patch
+    above; do not replace it with a prebuilt RPM.</para>
+  </note>
+</sect1>

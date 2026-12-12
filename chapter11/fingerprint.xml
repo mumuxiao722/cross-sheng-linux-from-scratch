@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-fingerprint">
+  <?dbhtml filename="fingerprint.html"?>
+
+  <title>Xiaomi-sheng-fingerprint-&sheng-fingerprint-version;</title>
+
+  <para>This package adds FPC1553 support to a private copy of
+  libfprint-&sheng-libfprint-version;.  It installs:</para>
+
+  <itemizedlist>
+    <listitem><para>a patched libfprint under
+    <filename class="directory">/usr/lib/xiaomi-sheng-fingerprint</filename>;</para></listitem>
+    <listitem><para>the <filename>libfpc1553-qtee.so</filename> backend;</para></listitem>
+    <listitem><para><command>qteesupplicant</command> and the QTEE listener
+    libraries under <filename class="directory">/usr/lib/qtee-listeners</filename>;</para></listitem>
+    <listitem><para>the <filename>sfsconfig</filename> helper, systemd units
+    and a udev rule.</para></listitem>
+  </itemizedlist>
+
+  <warning>
+    <para>This is the most complex device package.  It bundles prebuilt
+    ARM64 QTEE blobs and a patched libfprint, and it must match the
+    <application>fprintd</application> ABI.  The RPM spec in
+    <filename>sheng-fedora-packages/xiaomi-sheng-fingerprint/</filename> is
+    the authoritative build recipe; the commands below only show the install
+    layout and the libfprint configuration.</para>
+
+    <para>The QTEE supplicant and listener blobs are closed vendor binaries,
+    in the same category as the device firmware.  They are the only
+    non-source payload in this package; the FPC1553 backend and the private
+    libfprint are compiled from source.</para>
+  </warning>
+
+  <sect2>
+    <title>Prerequisites</title>
+
+    <para>Build <application>fprintd</application> and the standard
+    <application>libfprint</application> first, then install the development
+    headers needed by the private build:</para>
+
+    <itemizedlist>
+      <listitem><para><ulink url="&blfs-sheng-book;general/glib2.html">GLib</ulink></para></listitem>
+      <listitem><para><ulink url="&blfs-sheng-book;general/libusb.html">libusb</ulink></para></listitem>
+      <listitem><para><ulink url="&blfs-sheng-book;postlfs/nss.html">NSS</ulink></para></listitem>
+      <listitem><para><ulink url="&blfs-sheng-book;general/libgudev.html">libgudev</ulink> and
+      <ulink url="&blfs-sheng-book;general/libgusb.html">libgusb</ulink></para></listitem>
+      <listitem><para><ulink url="https://gitlab.freedesktop.org/libfprint/fprintd">fprintd</ulink>
+      and <ulink url="https://gitlab.freedesktop.org/libfprint/libfprint">libfprint</ulink>
+      headers</para></listitem>
+      <listitem><para><ulink url="&blfs-sheng-book;general/patchelf.html">patchelf</ulink></para></listitem>
+    </itemizedlist>
+  </sect2>
+
+  <sect2>
+    <title>Building the FPC1553 Backend</title>
+
+    <para>The backend is built from the sources under
+    <filename class="directory">backend/</filename> and the prebuilt static
+    archives under <filename class="directory">prebuilt/aarch64/build-libs/</filename>.
+    The spec performs three non-obvious steps:</para>
+
+    <orderedlist>
+      <listitem>
+        <para>It extracts <filename>libminkadaptor.a</filename> and renames
+        the <function>recv</function>-family symbols with
+        <command>objcopy</command> to avoid a clash with the C library.</para>
+      </listitem>
+      <listitem>
+        <para>It links the backend against the prebuilt
+        <filename>librpmbservice.a</filename>, <filename>libqcomtee.a</filename>,
+        <filename>libqcbor.a</filename> and the renamed Mink adaptor.</para>
+      </listitem>
+      <listitem>
+        <para>It builds a private libfprint with only the
+        <literal>fpc1553</literal> driver and points the driver at the
+        backend directory.</para>
+      </listitem>
+    </orderedlist>
+
+    <para>Use the exact compile and link lines from the spec.  The important
+    libfprint configuration is:</para>
+
+<screen><userinput>tar -xf libfprint-v&sheng-libfprint-version;.tar.gz
+cd libfprint-v&sheng-libfprint-version;
+patch -Np1 -i ../xiaomi-sheng-fingerprint-&sheng-fingerprint-version;/patches/libfprint/0001-libfprint-add-fpc1553.patch
+
+meson setup build . \
+    --buildtype=release --strip \
+    --prefix=/usr --libdir=lib/xiaomi-sheng-fingerprint \
+    -Ddrivers=fpc1553 \
+    -Dfpc1553_backend_dir=../fpc1553/backend \
+    -Dintrospection=false -Ddoc=false \
+    -Dinstalled-tests=false -Dgtk-examples=false \
+    -Dudev_rules=disabled -Dudev_hwdb=disabled
+meson compile -C build</userinput></screen>
+
+    <para>Then set the runtime path of the private library and install it:</para>
+
+<screen><userinput>patchelf --set-rpath '$ORIGIN' build/libfprint/libfprint-2.so.2.0.0
+install -d /usr/lib/xiaomi-sheng-fingerprint /usr/lib/qtee-listeners
+install -m644 build/libfprint/libfprint-2.so.2.0.0 \
+    /usr/lib/xiaomi-sheng-fingerprint/
+ln -sfn libfprint-2.so.2.0.0 \
+    /usr/lib/xiaomi-sheng-fingerprint/libfprint-2.so.2
+ln -sfn libfprint-2.so.2 \
+    /usr/lib/xiaomi-sheng-fingerprint/libfprint-2.so</userinput></screen>
+  </sect2>
+
+  <sect2>
+    <title>Installing the QTEE Runtime and Services</title>
+
+    <para>Install the prebuilt supplicant, the SFS helper, the listener
+    libraries and the units:</para>
+
+<screen><userinput>install -m755 prebuilt/aarch64/qteesupplicant /usr/libexec/
+install -m755 prebuilt/aarch64/sfs_config /usr/libexec/fpc-sfs-config
+
+for lib in prebuilt/aarch64/qtee-listeners/*.so.1.0.0; do
+    name=$(basename "$lib")
+    install -m644 "$lib" /usr/lib/qtee-listeners/"$name"
+    ln -sfn "$name" /usr/lib/qtee-listeners/"${name%.0.0}"
+    ln -sfn "$name" /usr/lib/qtee-listeners/"${name%.1.0.0}"
+done
+
+install -Dm644 systemd/qteesupplicant.service \
+    /usr/lib/systemd/system/qteesupplicant.service
+install -Dm644 systemd/sfsconfig.service \
+    /usr/lib/systemd/system/sfsconfig.service
+install -Dm644 systemd/fprintd.service.d/10-xiaomi-sheng-fpc1553.conf \
+    /usr/lib/systemd/system/fprintd.service.d/10-xiaomi-sheng-fpc1553.conf
+install -Dm644 udev/99-qcomtee-fpc.rules \
+    /usr/lib/udev/rules.d/99-qcomtee-fpc.rules</userinput></screen>
+
+    <para>Also install the backend library itself:</para>
+
+<screen><userinput>install -m644 ../fpc1553/libfpc1553-qtee.so \
+    /usr/lib/xiaomi-sheng-fingerprint/</userinput></screen>
+
+    <para>The upstream units use Debian library paths.  On this system,
+    rewrite them to <filename class="directory">/usr/lib</filename> if the
+    package's own units still contain
+    <filename class="directory">/usr/lib/aarch64-linux-gnu</filename>.</para>
+
+    <para>The fingerprint daemon must be started through
+    <filename>qteesupplicant.service</filename>.  The
+    <filename>sheng-devauth</filename> service in
+    <xref linkend="ch-sheng-device-devauth"/> also requires it.</para>
+  </sect2>
+</sect1>

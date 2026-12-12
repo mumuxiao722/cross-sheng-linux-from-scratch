@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-host">
+  <?dbhtml filename="host.html"?>
+
+  <title>Host and Build Environment</title>
+
+  <para>The build can be done in three ways.  Only the first one is expected to
+  be close to reliable; the others are part of the experiment.</para>
+
+  <orderedlist>
+    <listitem>
+      <para><emphasis role="strong">Native ARM64 host.</emphasis>  Build on an
+      ARM64 Linux machine (an ARM server, another ARM tablet, or the sheng
+      device itself running a temporary system).  This lets the BLFS
+      instructions run as written.</para>
+    </listitem>
+    <listitem>
+      <para><emphasis role="strong">x86_64 host with QEMU user emulation.</emphasis>
+      Use <command>qemu-aarch64-static</command> with
+      <filename>binfmt_misc</filename> to enter the ARM64 root filesystem.
+      This is slow but avoids a second machine.</para>
+    </listitem>
+    <listitem>
+      <para><emphasis role="strong">Pure cross compilation.</emphasis>  Build
+      every BLFS and device package with
+      <literal>--host=aarch64-lfs-linux-gnu</literal> and a sysroot.  Many
+      packages use Meson, CMake or hand-written Makefiles and do not all
+      support this cleanly.  Expect to fix build systems.</para>
+    </listitem>
+  </orderedlist>
+
+  <sect2>
+    <title>Resources</title>
+
+    <itemizedlist>
+      <listitem>
+        <para>At least 16&nbsp;GB of RAM.  The kernel and U-Boot are the heavy
+        steps; 8&nbsp;GB may work with a large swap file.</para>
+      </listitem>
+      <listitem>
+        <para>At least 80&nbsp;GB of free disk space.  The kernel and U-Boot
+        builds add several gigabytes.</para>
+      </listitem>
+      <listitem>
+        <para>Four or more CPU cores.  The kernel and U-Boot are measured in
+        hours on small machines.</para>
+      </listitem>
+      <listitem>
+        <para>An unlocked bootloader, TWRP, a working <command>fastboot</command>
+        setup and a USB cable.  These are needed only for flashing and
+        recovery, not for the build itself.</para>
+      </listitem>
+    </itemizedlist>
+  </sect2>
+
+  <sect2>
+    <title>Build Tools</title>
+
+    <para>In addition to the base LFS host requirements, install or build:</para>
+
+    <itemizedlist>
+      <listitem><para><application>bc</application>, <application>bison</application>,
+      <application>flex</application>, <application>openssl</application>,
+      <application>elfutils</application>, <application>dwarves</application>
+      (pahole), <application>rsync</application>,
+      <application>python3</application> with <application>PyYAML</application>
+      and <application>cpio</application>.</para></listitem>
+      <listitem><para><application>mkbootimg</application> from the
+      <ulink url="https://android.googlesource.com/platform/system/tools/mkbootimg/">
+      AOSP mkbootimg project</ulink>.  It is installed into
+      <filename>/usr/bin</filename> in
+      <xref linkend="chapter-sheng-mkbootimg"/> so that both the kernel
+      <filename>boot.img</filename> and the U-Boot image can be packed from
+      <envar>PATH</envar>.</para></listitem>
+      <listitem><para><ulink url="https://ziglang.org/">Zig 0.14.1</ulink> for
+      the U-Boot build.</para></listitem>
+      <listitem><para><application>dtc</application> for inspecting device
+      trees, and <application>fastboot</application> for flashing.</para></listitem>
+      <listitem><para><application>parted</application> inside TWRP for
+      repartitioning.  A statically linked ARM build is distributed by the
+      sheng community because TWRP often lacks it.</para></listitem>
+    </itemizedlist>
+
+  </sect2>
+
+  <sect2>
+    <title>BLFS Version</title>
+
+    <para>This part references the <ulink url="&blfs-sheng-book;">BLFS
+    &short-version; book</ulink>.  If you build from a different BLFS
+    revision, the versions and sometimes the build commands will differ.
+    External dependencies are linked directly to their BLFS pages in the
+    chapters that use them.</para>
+  </sect2>
+</sect1>

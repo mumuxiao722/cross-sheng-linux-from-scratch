@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-pen-status">
+  <?dbhtml filename="pen-status.html"?>
+
+  <title>Xiaomi-pen-status-&sheng-pen-status-version;</title>
+
+  <para>This small Qt utility displays the stylus power state exported by
+  <filename>qcom_battmgr</filename>.</para>
+
+  <para>Required: <ulink url="&blfs-sheng-book;x/qt6.html">Qt 6</ulink>
+  (build it from BLFS; include <filename>qtbase</filename> and
+  <filename>qtsvg</filename>), and a working
+  <filename>qcom_battmgr</filename> from the sheng kernel/driver stack.</para>
+
+<screen><userinput>tar -xf xiaomi-pen-status-&sheng-pen-status-version;.tar.gz
+cd xiaomi-pen-status-&sheng-pen-status-version;
+
+qmake6 xiaomi-pen-status.pro
+make
+
+install -Dm755 xiaomi-pen-status /usr/bin/xiaomi-pen-status
+install -Dm644 xiaomi-pen-status.desktop \
+    /usr/share/applications/xiaomi-pen-status.desktop
+install -Dm644 xiaomi-pen-status.svg \
+    /usr/share/icons/hicolor/scalable/apps/xiaomi-pen-status.svg</userinput></screen>
+
+  <para>The utility needs a working Qt platform plugin.  It reads the stylus
+  attributes from <filename>qcom_battmgr</filename>; if those attributes are
+  absent, the utility builds but shows no useful status.</para>
+</sect1>

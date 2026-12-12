@@ -5,16 +5,27 @@
   %general-entities;
 ]>
 
-<chapter id="chapter-finalizing" xreflabel="Chapter&nbsp;11">
+<chapter id="chapter-sheng-device" xreflabel="Chapter&nbsp;11">
   <?dbhtml dir="chapter11"?>
   <?dbhtml filename="chapter11.html"?>
 
-  <title>The End</title>
+  <title>Sheng Device Packages</title>
 
-  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="theend.xml"/>
-  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="getcounted.xml"/>
-  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="reboot.xml"/>
-  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="whatnow.xml"/>
-  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="afterlfs.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="introduction.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="firmware.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="alsa.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="libssc.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="iio-sensor-proxy.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="sensors.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="configs.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="devauth.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="mipps-auth.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="charger-mode.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="thp.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="keyboard.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="backlight.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="pen-status.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="fingerprint.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="iris.xml"/>
 
 </chapter>

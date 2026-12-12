@@ -394,7 +394,7 @@ make DESTDIR=/usr/pkg/libfoo/1.1 install</userinput></screen>
     Instruction</computeroutput> errors running LFS.</para></important>
 
     <para>Finally, the new system has to be made bootable via <xref
-    linkend="ch-bootable-grub"/>.</para>
+    linkend="chapter-sheng-boot"/>.</para>
 
   </sect2>
 
