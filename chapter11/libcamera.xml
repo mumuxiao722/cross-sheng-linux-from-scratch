@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-libcamera">
+  <?dbhtml filename="libcamera.html"?>
+
+  <title>Libcamera-&sheng-libcamera-version;</title>
+
+  <para>libcamera is the userspace camera stack used by the sheng port.  The
+  vendor ISP firmware is not available, so the only usable path is the
+  <literal>simple</literal> pipeline handler with the software ISP
+  (<literal>softisp</literal> IPA).  Both cameras are raw sensors behind
+  CAMSS: <literal>ov32d40</literal> (front) and
+  <literal>s5kjn1-sheng</literal> (rear).</para>
+
+  <para>libcamera picks a <classname>CameraSensorHelper</classname> by the
+  media entity name.  The stock tree has no helper for either sensor, and the
+  sheng <filename>s5kjn1</filename> driver exposes raw gain codes instead of
+  real gains.  Apply the helper patch below; it registers
+  <literal>ov32d40</literal> with the 1/256 gain model and
+  <literal>s5kjn1-sheng</literal> with the 1/32 model.  This patch only works
+  together with the kernel rename patch from
+  <xref linkend="chapter-sheng-kernel"/>; without the rename both drivers are
+  called <literal>s5kjn1</literal> and one of the cameras gets the wrong
+  gain.</para>
+
+  <para>Required:
+  <ulink url="&blfs-sheng-book;basicnet/libevent.html">libevent</ulink>,
+  <ulink url="&blfs-sheng-book;x/libdrm.html">libdrm</ulink>,
+  <ulink url="https://www.openssl.org/">OpenSSL</ulink> (or GnuTLS),
+  <ulink url="&blfs-sheng-book;general/libjpeg.html">libjpeg-turbo</ulink>,
+  <ulink url="&blfs-sheng-book;general/libtiff.html">libtiff</ulink>,
+  <ulink url="&blfs-sheng-book;general/libyaml.html">libyaml</ulink>,
+  <ulink url="https://sourceware.org/elfutils/">elfutils</ulink> (for
+  <filename>libdw</filename>) and, for <command>libcamerasrc</command>,
+  <ulink url="&blfs-sheng-book;multimedia/gstreamer10.html">GStreamer</ulink>
+  with gst-plugins-base.  Meson, Ninja and Python 3 come with the base
+  system; the Python modules jinja2, pyyaml and ply are needed at build time.
+  Qt 6, SDL2 and pybind11 are only needed for qcam, the SDL preview and the
+  Python bindings; they are disabled below.</para>
+
+<screen><userinput>tar -xf libcamera-v&sheng-libcamera-version;.tar.bz2
+cd libcamera-v&sheng-libcamera-version;
+patch -Np1 -i ../0003-sensor-helpers-sheng.patch
+
+mkdir build
+cd    build
+meson setup --prefix=/usr --buildtype=release \
+    -Dpipelines=simple,uvcvideo \
+    -Dipas=softisp \
+    -Dv4l2=enabled \
+    -Dgstreamer=enabled \
+    -Dqcam=disabled \
+    -Dtest=false \
+    -Ddocumentation=disabled \
+    -Dlc-compliance=disabled \
+    ..
+ninja
+ninja install</userinput></screen>
+
+  <para>Do not drop <literal>simple</literal> or <literal>softisp</literal>:
+  they are the only pipeline and IPA that can produce an image on sheng.
+  <literal>uvcvideo</literal> keeps USB webcams working.  The
+  <filename>libcamerify</filename> wrapper and
+  <filename>v4l2-compat.so</filename> come from
+  <parameter>-Dv4l2=enabled</parameter>.</para>
+
+  <note>
+    <para>libcamera &sheng-libcamera-version; is what the community packaging
+    uses, but the helper patch is independent of that version: the same patch
+    applies to 0.7 as well, because it only appends two classes to
+    <filename>src/ipa/libipa/camera_sensor_helper.cpp</filename>.  If your
+    system already has 0.7, keep it and add the patch instead of upgrading.
+    Applications and plugins that link libcamera (including PipeWire's camera
+    plugin, should you use one) must be rebuilt against this library; the
+    PipeWire plugin itself needs no source change.</para>
+  </note>
+
+  <note>
+    <para>Installing with <command>ninja install</command> signs the IPA
+    modules when the source tree contains an IPA private key.  If you strip
+    <filename>ipa_*.so</filename> afterwards, the signatures become invalid
+    and libcamera silently skips those IPAs; re-sign them with
+    <command>src/ipa/ipa-sign-install.sh</command> from the source tree
+    after stripping.</para>
+  </note>
+
+  <para>The <command>cam</command> tool is installed with the library.
+  Verify the stack before building anything on top of it:</para>
+
+<screen><userinput>cam -l</userinput></screen>
+
+  <para>Both cameras must appear, and the rear one must be listed as
+  <literal>s5kjn1-sheng</literal>.  If only <literal>s5kjn1</literal> shows
+  up, the kernel rename patch is missing; if the camera is listed but cannot
+  be opened, check the IPA signatures described above.  A first frame can be
+  captured with:</para>
+
+<screen role="nodump"><userinput>cam -c1 -C10 --file=/tmp/sheng-%03d.raw</userinput></screen>
+
+  <note>
+    <para>The helper patch is a downstream patch.  libcamera upstream does not
+    accept it (the submission was rejected because the code was generated by
+    an AI), so keep it local and do not send it upstream again.</para>
+  </note>
+</sect1>

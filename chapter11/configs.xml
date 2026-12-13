@@ -12,14 +12,16 @@
 
   <para>This package contains the system configuration that makes the hardware
   usable: WLAN bring-up, the persist mount, Bluetooth MAC handling, suspend
-  tuning and a few service drop-ins.  The upstream archive ships this
-  directory as
-  <filename class="directory">sheng-fedora-configs</filename>; extract or
-  rename it to <filename class="directory">sheng-configs</filename> before
-  running the commands below.</para>
+  tuning, internal-storage filtering and a few service drop-ins.  The upstream
+  archive keeps these files inside the
+  <filename class="directory">sheng-device-support</filename> directory,
+  together with the sources documented in the other sections of this chapter.
+  This book does not use the merged RPM; take only the configuration subtree
+  and install it as <filename class="directory">sheng-configs</filename>
+  before running the commands below.</para>
 
   <para>Required: <ulink url="https://github.com/linux-msm/qbootctl">qbootctl</ulink>
-  for the boot slot drop-in.</para>
+  to mark the Linux boot slot successful for ABL.</para>
 
 <screen><userinput>cd sheng-configs
 
@@ -28,9 +30,9 @@ install -d /usr/lib/modprobe.d /usr/lib/modules-load.d \
           /usr/lib/tmpfiles.d /usr/lib/systemd/system \
           /usr/lib/systemd/system-shutdown \
           /usr/lib/systemd/system/getty@tty1.service.d \
-          /usr/lib/systemd/system/qbootctl.service.d \
           /usr/lib/systemd/system/rmtfs.service.d \
           /usr/lib/systemd/system/waydroid-container.service.d \
+          /usr/lib/udev/rules.d \
           /usr/libexec
 
 cat &gt; /usr/lib/modprobe.d/sheng-wlan.conf &lt;&lt; "EOF"
@@ -73,14 +75,14 @@ install -Dm644 usr/lib/systemd/system/sheng-suspend-tuning.service \
     /usr/lib/systemd/system/sheng-suspend-tuning.service
 install -Dm644 usr/lib/systemd/system/getty@tty1.service.d/autologin.conf \
     /usr/lib/systemd/system/getty@tty1.service.d/autologin.conf
-install -Dm644 usr/lib/systemd/system/qbootctl.service.d/wait-for-partitions.conf \
-    /usr/lib/systemd/system/qbootctl.service.d/wait-for-partitions.conf
 install -Dm644 usr/lib/systemd/system/rmtfs.service.d/10-sheng-no-rproc-sync.conf \
     /usr/lib/systemd/system/rmtfs.service.d/10-sheng-no-rproc-sync.conf
 install -Dm644 usr/lib/systemd/system/waydroid-container.service.d/99-clean-stop.conf \
     /usr/lib/systemd/system/waydroid-container.service.d/99-clean-stop.conf
 install -Dm644 usr/lib/tmpfiles.d/99-sheng-x11-unix.conf \
     /usr/lib/tmpfiles.d/99-sheng-x11-unix.conf
+install -Dm644 usr/lib/udev/rules.d/90-sheng-internal-storage.rules \
+    /usr/lib/udev/rules.d/90-sheng-internal-storage.rules
 install -Dm755 usr/lib/systemd/system-shutdown/f2fs-root-shutdown \
     /usr/lib/systemd/system-shutdown/f2fs-root-shutdown
 install -Dm755 usr/libexec/bootmac-fix /usr/libexec/bootmac-fix
@@ -96,6 +98,25 @@ ln -sfn /usr/share/qcom/sm8550/Xiaomi/sheng/config \
 ln -sfn /mnt/persist /mnt/vendor/persist
 
 udevadm control --reload</userinput></screen>
+
+  <para>The <filename>90-sheng-internal-storage.rules</filename> rule marks
+  every partition on the internal UFS that is not a Linux filesystem with
+  <envar>UDISKS_IGNORE</envar>, so GNOME Files and the shell do not offer
+  Android, firmware, persist or modem volumes for mounting.  It only matches
+  partitions below the <literal>ufshcd-qcom</literal> driver, so USB disks
+  are unaffected.  Partitions that udev has already enumerated need a
+  retrigger:</para>
+
+<screen><userinput>udevadm trigger --subsystem-match=block --action=change</userinput></screen>
+
+  <note>
+    <para>Newer versions of <application>qbootctl</application> order
+    themselves after the boot partition devices, so the old
+    <filename>wait-for-partitions.conf</filename> drop-in is no longer
+    shipped.  If qbootctl cannot resolve <literal>boot_a</literal> or
+    <literal>boot_b</literal> at boot, check that udev has created the
+    by-partlabel symlinks before the unit starts.</para>
+  </note>
 
   <para>The <filename>/mnt/persist</filename> mount is part of the Android
   partition layout.  If your installation does not preserve the persist

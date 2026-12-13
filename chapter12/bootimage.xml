@@ -27,6 +27,7 @@ cat Image.gz sm8550-xiaomi-sheng-*.dtb &gt; Image.gz-dtb_sheng
 mkbootimg \
     --kernel Image.gz-dtb_sheng \
     --cmdline "root=PARTLABEL=linux rootwait rw \
+udmabuf.size_limit_mb=256 \
 lsm=landlock,lockdown,yama,loadpin,safesetid,ipe,bpf" \
     --base 0x00000000 \
     --kernel_offset 0x00008000 \

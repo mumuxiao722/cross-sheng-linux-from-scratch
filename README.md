@@ -90,6 +90,13 @@ Install order:
 14. `xiaomi-sheng-fingerprint` — fingerprint stack, including a private
     `libfprint` build and the QTEE supplicant.
 15. `libva-v4l2-iris` — Qualcomm Iris VA-API driver.
+16. `libcamera` — the camera stack with the sheng sensor helpers and the
+    software ISP.
+17. `sheng-camera` — the libcamera to v4l2loopback bridge for V4L2-only
+    clients.
+
+The out-of-tree `v4l2loopback` module is built against the kernel and is
+documented with the boot chapter, not with the userspace packages.
 
 Services and units from all packages are enabled together in the chapter 12
 services section.
@@ -115,6 +122,13 @@ Dependency rules:
   `Contents of Linux`.
 - It is built with **GCC**: `make mrproper` → `make defconfig` →
   `make menuconfig` → `make ARCH=arm64 -j$(nproc) Image Image.gz modules dtbs`.
+- Four community patches are applied before configuration: three fix the
+  `iris` video decoder, and one renames the sheng `s5kjn1` driver to
+  `s5kjn1-sheng` so libcamera can match its gain helper (paired with the
+  libcamera patch in chapter 11).
+- `v4l2loopback` has its own section after the kernel: the module is built
+  out of tree against the retained kernel build and installed into
+  `extra/`.
 - The `debian-sheng` `sm8550.config` is only a configuration hint.  Loading
   it directly may enable Rust components and require Rust from BLFS.  A
   normal `menuconfig` + GCC build does not need Rust.
@@ -154,13 +168,23 @@ Document conventions:
 - All sources are downloaded once in chapter 3; later chapters do not repeat
   `Source:` lines or download instructions.
 
-Two device patches live in the repository root:
+Device patches live in the repository root:
 
 - `prefer-abl-memory-layout.patch`
   Prefer the memory layout provided by ABL, so a 16 GB device does not treat
   the firmware-reserved region as normal RAM.
 - `xiaomi-sheng-keyboard-backlight-pr1.patch`
   Fix the keyboard backlight udev rules and add `kbd-backlight-udev`.
+- `0001-media-iris-decode-order-output-and-64-capture-buffers.patch`,
+  `0002-media-iris-deblocking-filter-controls.patch` and
+  `0004-media-iris-preserve-timestamps-on-error-buffers.patch`
+  Fix display order, the codec deblocking controls and error-buffer
+  timestamps in the `iris` video decoder.
+- `0005-media-i2c-s5kjn1-sheng-rename-sensor-model.patch`
+  Rename the sheng `s5kjn1` sensor to `s5kjn1-sheng`, so libcamera can pick
+  a different gain model than for the upstream driver.
+- `0003-sensor-helpers-sheng.patch`
+  Add the `ov32d40` and `s5kjn1-sheng` camera sensor helpers to libcamera.
 
 ## Other in-tree changes
 
@@ -256,7 +280,8 @@ Suggested order:
    differences from a normal PC.
 3. Chapter 11 installs the device packages; prepare external dependencies
    from the BLFS/upstream links in each section.
-4. Chapter 12 builds the kernel, chooses the `boot.img` or U-Boot boot chain,
+4. Chapter 12 builds the kernel and `v4l2loopback`, chooses the `boot.img` or
+   U-Boot boot chain,
    prepares the rootfs, enables services and flashes the device.
 5. Chapter 13 covers reboot and wrap-up.
 

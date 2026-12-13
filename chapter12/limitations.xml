@@ -36,6 +36,15 @@
     </listitem>
 
     <listitem>
+      <para><emphasis role="strong">Camera quality and cost.</emphasis>
+      Without the vendor ISP firmware both cameras run through libcamera's
+      software ISP.  The bridge in
+      <xref linkend="ch-sheng-device-camera"/> publishes 1280&times;720 YUYV
+      for V4L2 clients, and the conversion and software processing cost CPU
+      time.  Autofocus, HDR and the vendor tuning are not available.</para>
+    </listitem>
+
+    <listitem>
       <para><emphasis role="strong">Suspend, camera and modem.</emphasis>
       These are the areas where the community ports still change most often.
       Do not expect every peripheral to work after a kernel update.</para>

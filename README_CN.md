@@ -80,6 +80,11 @@ GRUB 的包、章节、交叉引用和依赖附录条目已全部移除。设备
 14. `xiaomi-sheng-fingerprint` — 指纹栈，含私有 `libfprint` 构建和 QTEE
     supplicant。
 15. `libva-v4l2-iris` — Qualcomm Iris VA-API 驱动。
+16. `libcamera` — 相机栈，含 sheng 的 sensor helper 和软件 ISP。
+17. `sheng-camera` — libcamera 到 v4l2loopback 的桥接，给只认 V4L2
+    的应用使用。
+
+树外的 `v4l2loopback` 模块因为要针对内核构建，放在启动章节，不在设备包章节。
 
 各包的服务和单元统一在第 12 章的系统服务小节启用。
 
@@ -99,6 +104,9 @@ GRUB 的包、章节、交叉引用和依赖附录条目已全部移除。设备
   `Contents of Linux`。
 - 使用 **GCC** 构建，流程是 `make mrproper` → `make defconfig` →
   `make menuconfig` → `make ARCH=arm64 -j$(nproc) Image Image.gz modules dtbs`。
+- 配置前应用四个社区补丁：三个修 `iris` 视频解码器，一个把 sheng 的
+  `s5kjn1` 驱动改名为 `s5kjn1-sheng`，让 libcamera 能匹配对应的增益模型
+  （与第 11 章的 libcamera 补丁成对使用）。
 - `debian-sheng` 的 `sm8550.config` 只作为配置提示；直接加载它可能启用 Rust
   组件，需要 BLFS 的 Rust。普通的 `menuconfig` + GCC 构建不需要 Rust。
 - 安装 `vmlinuz-$KREL`、`System.map-$KREL`、`config-$KREL`、DTB、
@@ -106,6 +114,8 @@ GRUB 的包、章节、交叉引用和依赖附录条目已全部移除。设备
 - `mkbootimg` 单独成节，来自 AOSP 上游，不 vendored；安装到
   `/usr/bin/mkbootimg`，`gki` 辅助模块放进 Python site-packages。
   `boot.img` 章节直接调用 `PATH` 里的 `mkbootimg`。
+- 内核之后单独一节构建 `v4l2loopback`：作为树外模块针对保留的内核构建树
+  编译，安装到 `extra/`。
 - `boot.img` 只用于 ABL 路径；使用 U-Boot 时跳过整节。
 - U-Boot 使用 [`SushyDev/u-boot`](https://github.com/SushyDev/u-boot) 的
   `xiaomi-sheng` 分支，只应用 `prefer-abl-memory-layout.patch`，从根文件系统的
@@ -129,12 +139,21 @@ GRUB 的包、章节、交叉引用和依赖附录条目已全部移除。设备
 - 不使用 `/path/to/` 占位符。
 - 所有源码在开头第 3 章统一下载，后续章节不再重复“Source:”或下载说明。
 
-仓库根目录保留两个设备补丁：
+仓库根目录保留设备补丁：
 
 - `prefer-abl-memory-layout.patch`
   优先使用 ABL 提供的内存布局，避免 16 GB 设备把固件保留区当成普通 RAM。
 - `xiaomi-sheng-keyboard-backlight-pr1.patch`
   修复键盘背光 udev 规则并补上 `kbd-backlight-udev`。
+- `0001-media-iris-decode-order-output-and-64-capture-buffers.patch`、
+  `0002-media-iris-deblocking-filter-controls.patch`、
+  `0004-media-iris-preserve-timestamps-on-error-buffers.patch`
+  修 `iris` 视频解码器的输出顺序、去块滤波控件和错误 buffer 时间戳。
+- `0005-media-i2c-s5kjn1-sheng-rename-sensor-model.patch`
+  把 sheng 的 `s5kjn1` sensor 改名为 `s5kjn1-sheng`，让 libcamera 能和
+  上游驱动使用不同的增益模型。
+- `0003-sensor-helpers-sheng.patch`
+  给 libcamera 增加 `ov32d40` 和 `s5kjn1-sheng` 的 sensor helper。
 
 ## 其他树内修改
 
@@ -218,7 +237,7 @@ cp "$HOME/cross-sheng-book/md5sums" ./md5sums
 1. 按第 1–9 章构建基础 ARM64 CLFS 系统，注意 `LFS_TGT` 和 `ARCH=arm64`。
 2. 第 10 章了解 sheng 的硬件、主机要求，以及和普通 PC 的区别。
 3. 第 11 章安装设备包；外部依赖按章内的 BLFS/上游链接准备。
-4. 第 12 章构建内核，选择 `boot.img` 或 U-Boot 启动链，生成 rootfs，
+4. 第 12 章构建内核和 `v4l2loopback`，选择 `boot.img` 或 U-Boot 启动链，生成 rootfs，
    启用服务并刷机。
 5. 第 13 章重启和收尾。
 

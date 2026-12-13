@@ -14,6 +14,7 @@
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="introduction.xml"/>
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="fstab.xml"/>
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="kernel.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="v4l2loopback.xml"/>
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="mkbootimg.xml"/>
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="bootimage.xml"/>
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="uboot.xml"/>

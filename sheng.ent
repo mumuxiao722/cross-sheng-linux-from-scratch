@@ -53,6 +53,15 @@
 <!ENTITY sheng-iris-commit "0bf39a031d1860c526dd4e6523e9d5ea7180a50b">
 <!ENTITY sheng-iris-url "https://github.com/FFT-infra/qualcomm-iris-vaapi/archive/&sheng-iris-commit;.tar.gz">
 
+<!ENTITY sheng-libcamera-version "0.8.0">
+<!ENTITY sheng-libcamera-url "https://gitlab.freedesktop.org/camera/libcamera/-/archive/v&sheng-libcamera-version;/libcamera-v&sheng-libcamera-version;.tar.bz2">
+
+<!ENTITY sheng-v4l2loopback-version "0.15.4">
+<!ENTITY sheng-v4l2loopback-url "https://github.com/umlaeute/v4l2loopback/archive/refs/tags/v&sheng-v4l2loopback-version;.tar.gz">
+
+<!ENTITY sheng-camera-version "0.1.2">
+<!ENTITY sheng-camera-url "https://github.com/mumuxiao722/sheng-camera/archive/refs/tags/v&sheng-camera-version;.tar.gz">
+
 <!ENTITY sheng-uboot-url "https://github.com/SushyDev/u-boot/archive/refs/heads/xiaomi-sheng.tar.gz">
 <!ENTITY sheng-packages-url "https://github.com/GhfunNiHe/sheng-fedora-packages/archive/refs/heads/main.tar.gz">
 <!ENTITY mkbootimg-version "AOSP main">
@@ -66,3 +75,14 @@
 <!ENTITY sheng-abl-patch-md5 "8571822228e0e1b5332e4ccdf2baf566">
 <!ENTITY sheng-backlight-patch-url "https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/xiaomi-sheng-keyboard-backlight-pr1.patch">
 <!ENTITY sheng-backlight-patch-md5 "867deba9f77a65a82aa74cb6570b513c">
+
+<!ENTITY sheng-iris-decode-patch-url "https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/0001-media-iris-decode-order-output-and-64-capture-buffers.patch">
+<!ENTITY sheng-iris-decode-patch-md5 "d71d7c7752abeba35956aefb7fc3fae2">
+<!ENTITY sheng-iris-deblock-patch-url "https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/0002-media-iris-deblocking-filter-controls.patch">
+<!ENTITY sheng-iris-deblock-patch-md5 "4bc41076ca7f8b5e4cf9303819f9d55d">
+<!ENTITY sheng-libcamera-patch-url "https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/0003-sensor-helpers-sheng.patch">
+<!ENTITY sheng-libcamera-patch-md5 "09ff06fcce0306acf250460342cdab61">
+<!ENTITY sheng-iris-timestamp-patch-url "https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/0004-media-iris-preserve-timestamps-on-error-buffers.patch">
+<!ENTITY sheng-iris-timestamp-patch-md5 "a77d7cbe8f932e8170998188a650574f">
+<!ENTITY sheng-kernel-rename-patch-url "https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/0005-media-i2c-s5kjn1-sheng-rename-sensor-model.patch">
+<!ENTITY sheng-kernel-rename-patch-md5 "7032d5a7de8bd0dfc105f9711d32e3ef">

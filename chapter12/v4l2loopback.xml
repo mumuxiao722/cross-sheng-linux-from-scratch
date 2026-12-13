@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="chapter-sheng-v4l2loopback">
+  <?dbhtml filename="v4l2loopback.html"?>
+
+  <title>v4l2loopback-&sheng-v4l2loopback-version;</title>
+
+  <para>v4l2loopback is an out-of-tree module that turns writes from one
+  process into capture frames for another.  The
+  <application>sheng-camera</application> bridge from
+  <xref linkend="ch-sheng-device-camera"/> writes into two of its devices,
+  which is how the sensors become <filename>/dev/video40</filename> and
+  <filename>/dev/video41</filename>.  The community RPM builds the module
+  inside the kernel package; here it is built separately against the kernel
+  tree from <xref linkend="chapter-sheng-kernel"/>.</para>
+
+  <para>Required: the configured and built kernel tree.  The commands below
+  assume it is still at <filename
+  class="directory">/sources/&linux-dir;</filename>; adjust the path if you
+  unpacked it elsewhere.  Use the same compiler that built the kernel: the
+  module records the compiler version in its vermagic and will refuse to load
+  if they differ.</para>
+
+<screen><userinput>tar -xf v4l2loopback-&sheng-v4l2loopback-version;.tar.gz
+cd v4l2loopback-&sheng-v4l2loopback-version;
+make -C /sources/&linux-dir; M=$PWD modules
+
+KREL=$(make -s -C /sources/&linux-dir; kernelrelease)
+install -Dm644 v4l2loopback.ko \
+    /usr/lib/modules/$KREL/extra/v4l2loopback.ko
+depmod -a "$KREL"</userinput></screen>
+
+  <para>The module goes into <filename
+  class="directory">extra/</filename> so <command>depmod</command> indexes it
+  together with the in-tree modules.  If the kernel was built with
+  <parameter>CONFIG_MODULE_COMPRESS</parameter>, compress the file with the
+  same algorithm and suffix before installing it.</para>
+
+  <para>The device numbers, labels and buffer settings are not module
+  parameters of the kernel; they come from
+  <filename>/usr/lib/modprobe.d/sheng-camera.conf</filename>, which is
+  installed by <application>sheng-camera</application>:</para>
+
+<screen role="nodump"><userinput>options v4l2loopback devices=2 video_nr=40,41 \
+    card_label="Sheng Front,Sheng Rear Main" exclusive_caps=1,1 max_buffers=4</userinput></screen>
+
+  <para>After a reboot, load the module once by hand and check that both
+  devices appear:</para>
+
+<screen><userinput>modprobe v4l2loopback
+v4l2-ctl --list-devices</userinput></screen>
+
+  <note>
+    <para>Use v4l2loopback 0.13.0 or newer.  The bridge relies on the
+    private client-usage event introduced in that release; with an older
+    module it exits as soon as it starts.</para>
+  </note>
+</sect1>

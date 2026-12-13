@@ -27,5 +27,7 @@
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="pen-status.xml"/>
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="fingerprint.xml"/>
   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="iris.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="libcamera.xml"/>
+  <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="sheng-camera.xml"/>
 
 </chapter>

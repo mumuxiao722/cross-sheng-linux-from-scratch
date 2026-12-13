@@ -62,6 +62,13 @@
           and a running SensorPD DSP daemon.</entry>
         </row>
         <row>
+          <entry>Cameras</entry>
+          <entry><literal>ov32d40</literal> (front) and
+          <literal>s5kjn1-sheng</literal> (rear) raw sensors behind CAMSS.
+          There is no vendor ISP firmware, so libcamera's software ISP is
+          used; see <xref linkend="ch-sheng-device-libcamera"/>.</entry>
+        </row>
+        <row>
           <entry>Touch / stylus</entry>
           <entry>Novatek NT36532E touch controller.  The touch host processor
           (THP) daemon creates standard input devices; stylus status is read

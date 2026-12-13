@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sect1 PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN"
+  "http://www.oasis-open.org/docbook/xml/4.5/docbookx.dtd" [
+  <!ENTITY % general-entities SYSTEM "../general.ent">
+  %general-entities;
+]>
+
+<sect1 id="ch-sheng-device-camera">
+  <?dbhtml filename="camera.html"?>
+
+  <title>sheng-camera-&sheng-camera-version;</title>
+
+  <para>This bridge exposes the two libcamera cameras as ordinary V4L2
+  capture devices for applications that do not speak libcamera (browsers,
+  Electron, some conferencing clients):</para>
+
+  <itemizedlist>
+    <listitem><para><filename>/dev/video40</filename> &mdash;
+    <literal>Sheng Front</literal> (<literal>ov32d40</literal>).</para></listitem>
+    <listitem><para><filename>/dev/video41</filename> &mdash;
+    <literal>Sheng Rear Main</literal>
+    (<literal>s5kjn1-sheng</literal>).</para></listitem>
+  </itemizedlist>
+
+  <para>The sensor is started only while a client keeps the device open and
+  is stopped when the last reader closes it.  Frames are published as
+  tightly packed 1280&times;720 YUYV with BT.601 colorimetry; the front
+  camera is flipped horizontally so clients that ignore the sensor rotation
+  still get an upright picture.  Slow readers lose frames instead of stalling
+  the camera.</para>
+
+  <para>Required:
+  <ulink url="&blfs-sheng-book;multimedia/gstreamer10.html">GStreamer</ulink>
+  with gst-plugins-base and gst-plugins-good, and the libcamera
+  <command>libcamerasrc</command> plugin from
+  <xref linkend="ch-sheng-device-libcamera"/>.  The
+  <application>v4l2loopback</application> module from
+  <xref linkend="chapter-sheng-v4l2loopback"/> is needed at runtime.</para>
+
+<screen><userinput>tar -xf sheng-camera-&sheng-camera-version;.tar.gz
+cd sheng-camera-&sheng-camera-version;
+make
+
+install -Dm755 sheng-camera /usr/libexec/sheng-camera
+install -Dm644 udev/72-sheng-camera.rules \
+    /usr/lib/udev/rules.d/72-sheng-camera.rules
+install -Dm644 systemd/sheng-camera@.service \
+    /usr/lib/systemd/system/sheng-camera@.service
+install -Dm644 modprobe/sheng-camera.conf \
+    /usr/lib/modprobe.d/sheng-camera.conf
+install -Dm644 wireplumber/50-sheng-camera.conf \
+    /etc/wireplumber/wireplumber.conf.d/50-sheng-camera.conf
+udevadm control --reload</userinput></screen>
+
+  <para>The modprobe file configures the two loopback devices:</para>
+
+<screen role="nodump"><userinput>options v4l2loopback devices=2 video_nr=40,41 \
+    card_label="Sheng Front,Sheng Rear Main" exclusive_caps=1,1 max_buffers=4</userinput></screen>
+
+  <para><parameter>exclusive_caps=1</parameter> makes the device report
+  output-only capabilities until the bridge writes its first frame, so
+  clients do not mistake it for a capture device with no source.  The udev
+  rule starts one <filename>sheng-camera@%k.service</filename> instance for
+  each loopback device and adjusts permissions once the device switches to
+  capture mode.</para>
+
+  <note>
+    <para>The bridge uses v4l2loopback's private client-usage event to learn
+    when a reader has opened the device.  That event exists since v4l2loopback
+    0.13.0; older modules make the bridge exit immediately.  The event layout
+    is source-level coupling, so check it when upgrading the module.</para>
+  </note>
+
+  <note>
+    <para>The camera list in <filename>sheng-camera.c</filename> contains the
+    device-tree paths of the two sensors
+    (<literal>/base/soc@0/cci@ac16000/i2c-bus@1/camera@10</literal> and
+    <literal>/base/soc@0/cci@ac15000/i2c-bus@1/camera@10</literal>).  They are
+    correct for the sheng device tree; update them before using the bridge on
+    another device.  <command>cam -l</command> prints the names to use.</para>
+  </note>
+
+  <note>
+    <para>The WirePlumber drop-in keeps the raw CAMSS nodes and the two
+    loopback devices out of PipeWire, so the desktop camera portal keeps using
+    libcamera directly.  It uses the WirePlumber 0.5 configuration format;
+    without WirePlumber 0.5 the file has no effect and the loopback devices
+    simply show up as extra PipeWire nodes.</para>
+  </note>
+
+  <para>After the kernel module is available, verify the setup from inside
+  the running system:</para>
+
+<screen><userinput>v4l2-ctl --list-devices
+cat /dev/video41 &gt; /dev/null &amp;
+systemctl status 'sheng-camera@*'
+kill %1</userinput></screen>
+
+  <para>The device must be labelled <literal>Sheng Rear Main</literal>, the
+  service instance must start on the first read and exit again when the
+  reader goes away.</para>
+</sect1>

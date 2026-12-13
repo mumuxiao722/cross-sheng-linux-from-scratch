@@ -41,7 +41,25 @@ install -Dm644 kbd-backlight-sync.service \
     /usr/lib/systemd/user/kbd-backlight-sync.service
 install -Dm644 90-kbd-backlight.rules \
     /usr/lib/udev/rules.d/90-kbd-backlight.rules
+
+cat &gt; /etc/sudoers.d/zz-sheng-backlight &lt;&lt; "EOF"
+<literal># kbd-backlight-sync reads the fold-angle helper journal from the session.
+# The command is read-only and limited to that unit.  Both paths are listed
+# because the invoking user's PATH decides which one sudo resolves.
+ALL ALL=(root) NOPASSWD: /usr/bin/journalctl -u xiaomi-sheng-keyboard-helper-angle -n 5 --no-pager, /usr/bin/journalctl -u xiaomi-sheng-keyboard-helper-angle -f -o json --no-pager, /usr/sbin/journalctl -u xiaomi-sheng-keyboard-helper-angle -n 5 --no-pager, /usr/sbin/journalctl -u xiaomi-sheng-keyboard-helper-angle -f -o json --no-pager</literal>
+EOF
+chmod 440 /etc/sudoers.d/zz-sheng-backlight
+visudo -c
+
 udevadm control --reload</userinput></screen>
+
+  <para>The sudoers file is required by the optional screen-brightness sync:
+  <command>kbd-backlight-sync</command> follows the fold-angle helper journal
+  with <command>sudo journalctl</command>, and without the rule it fails every
+  few seconds.  The service is a user unit; enable it for all users with
+  <command>systemctl --global enable kbd-backlight-sync</command> as shown in
+  <xref linkend="chapter-sheng-boot-services"/>, or skip both the rule and the
+  service if you do not want the brightness sync.</para>
 
   <para>The helper uses <filename>/etc/kbd-backlight</filename> to remember
   the last brightness value.  The udev rule restores it when the HID device

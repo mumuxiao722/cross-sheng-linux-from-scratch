@@ -42,7 +42,15 @@
     <listitem><para>xiaomi-sheng-fingerprint: the largest and most fragile
     device package.</para></listitem>
     <listitem><para>libva-v4l2-iris: video acceleration.</para></listitem>
+    <listitem><para>libcamera with the sheng sensor helpers: the camera
+    stack, including the software ISP used on sheng.</para></listitem>
+    <listitem><para>sheng-camera: the libcamera to v4l2loopback bridge for
+    applications that only speak V4L2.</para></listitem>
   </orderedlist>
+
+  <para>The out-of-tree <application>v4l2loopback</application> module is
+  built against the kernel and is therefore documented in
+  <xref linkend="chapter-sheng-v4l2loopback"/>, not here.</para>
 
   <note>
     <para>All commands in this chapter assume you are already inside the

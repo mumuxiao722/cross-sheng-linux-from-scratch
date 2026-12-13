@@ -75,6 +75,25 @@
       to avoid spam.</para>
     </important>
 
+    <para>Apply the community patches before configuring the kernel.  They
+    are written for &sheng-kernel-version; and are the same patches used by
+    the sheng RPM packaging:</para>
+
+<screen><userinput remap="pre">patch -Np1 -i ../0001-media-iris-decode-order-output-and-64-capture-buffers.patch
+patch -Np1 -i ../0002-media-iris-deblocking-filter-controls.patch
+patch -Np1 -i ../0004-media-iris-preserve-timestamps-on-error-buffers.patch
+patch -Np1 -i ../0005-media-i2c-s5kjn1-sheng-rename-sensor-model.patch</userinput></screen>
+
+    <para>The first, second and fourth patches fix the
+    <application>iris</application> decoder: display-order output with enough
+    capture buffers, the H.264/HEVC deblocking controls and timestamps on
+    error buffers.  The last one renames the sheng
+    <filename>s5kjn1</filename> driver to <literal>s5kjn1-sheng</literal> so
+    that libcamera can tell its raw gain codes apart from the upstream driver;
+    it must be used together with the sensor helper patch in
+    <xref linkend="ch-sheng-device-libcamera"/>.  The device-tree compatible
+    strings are unchanged.</para>
+
     <para>Prepare for compilation by running the following command:</para>
 
 <screen><userinput remap="pre">make mrproper</userinput></screen>
@@ -146,6 +165,24 @@
         <listitem><para>QRTR, rpmsg and the Qualcomm remoteproc drivers used
         by the sensor, charger and audio stacks;</para></listitem>
         <listitem><para>ASoC/QDSP6 audio;</para></listitem>
+        <listitem><para>the camera stack:
+        <parameter>CONFIG_MEDIA_SUPPORT</parameter>,
+        <parameter>CONFIG_MEDIA_CAMERA_SUPPORT</parameter>,
+        <parameter>CONFIG_VIDEO_DEV</parameter>,
+        <parameter>CONFIG_VIDEO_V4L2_SUBDEV_API</parameter>,
+        <parameter>CONFIG_VIDEO_V4L2_I2C</parameter>,
+        <parameter>CONFIG_VIDEO_QCOM_CAMSS</parameter>,
+        <parameter>CONFIG_I2C_QCOM_CCI</parameter>,
+        <parameter>CONFIG_VIDEO_CAMERA_SENSOR</parameter>,
+        <parameter>CONFIG_VIDEO_OV32D40</parameter> and
+        <parameter>CONFIG_VIDEO_S5KJN1_SHENG</parameter>; do not enable the
+        upstream <parameter>CONFIG_VIDEO_S5KJN1</parameter> driver at the
+        same time, both drivers claim the same device-tree
+        compatible;</para></listitem>
+        <listitem><para><parameter>CONFIG_UDMABUF</parameter>, required by
+        libcamera's software ISP;</para></listitem>
+        <listitem><para><parameter>CONFIG_VIDEO_QCOM_IRIS</parameter> for
+        hardware video decoding and encoding;</para></listitem>
         <listitem><para>cgroup v2 (<parameter>CONFIG_CGROUPS</parameter> and
         <parameter>CONFIG_MEMCG</parameter>).</para></listitem>
       </itemizedlist>
@@ -373,6 +410,14 @@ depmod -a "$KREL"</userinput></screen>
       <filename class="directory">linux-&linux-version;</filename> directory
       to ensure all files are owned by user
       <emphasis>root</emphasis>.</para>
+
+      <para>Keep the configured, built tree at
+      <filename class="directory">/sources/&linux-dir;</filename>, or note
+      where you unpacked it: the out-of-tree
+      <application>v4l2loopback</application> module in
+      <xref linkend="chapter-sheng-v4l2loopback"/> is built against this
+      tree and needs its <filename>.config</filename>,
+      <filename>Module.symvers</filename> and generated headers.</para>
 
       <para>If you are updating the configuration and rebuilding the kernel
       from a retained kernel source tree, normally you should

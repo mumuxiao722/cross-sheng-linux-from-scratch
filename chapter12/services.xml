@@ -33,10 +33,20 @@ systemctl enable sheng-suspend-tuning
 systemctl enable bootmac-fix-bluetooth
 systemctl enable mnt-persist.mount
 
+# User unit: screen-brightness sync for the keyboard cover.
+systemctl --global enable kbd-backlight-sync
+
 # Optional, if the corresponding packages are installed:
 systemctl enable qteesupplicant 2>/dev/null || true
 systemctl enable qbootctl 2>/dev/null || true
 systemctl enable fprintd 2>/dev/null || true</userinput></screen>
+
+  <para>The two <filename>sheng-camera@</filename> instances and the
+  <application>v4l2loopback</application> module are started by udev when the
+  sensors register; there is nothing to enable for them.  The camera stack is
+  ready when <command>v4l2-ctl --list-devices</command> lists
+  <literal>Sheng Front</literal> and <literal>Sheng Rear Main</literal> and
+  <command>cam -l</command> lists both sensors.</para>
 
   <para>If you built the fingerprint package, also enable the SFS helper and
   make sure the fprintd drop-in is in place.</para>
@@ -59,9 +69,11 @@ systemctl enable fprintd 2>/dev/null || true</userinput></screen>
     is essential for debugging.  Useful checks:</para>
 
 <screen><userinput>systemctl --failed
-dmesg | grep -Ei 'firmware|ath12k|adreno|sensor|qmi|iris'
-lsmod | grep -E 'ath12k|fastrpc|qcom'
-ssccli --help</userinput></screen>
+dmesg | grep -Ei 'firmware|ath12k|adreno|sensor|qmi|iris|camss|s5kjn1|ov32d40'
+lsmod | grep -E 'ath12k|fastrpc|qcom|v4l2loopback'
+ssccli --help
+cam -l
+v4l2-ctl --list-devices</userinput></screen>
 
     <para>If the display stays black but the device is otherwise alive, the
     device tree or the panel driver is the first suspect.  If the root
