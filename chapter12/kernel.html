@@ -1,4 +1,4 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>12.3. Linux-7.3.4-SM8550</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 12. Making the LFS System Bootable</h3><ul><li class="prev"><a accesskey="p" href="fstab.html" title="Creating the /etc/fstab File">Prev</a><p>Creating the /etc/fstab File</p></li><li class="next"><a accesskey="n" href="mkbootimg.html" title="Mkbootimg">Next</a><p>Mkbootimg</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="chapter-sheng-kernel" name="chapter-sheng-kernel"></a>12.3. Linux-7.3.4-SM8550</h1><div class="wrap" lang="en" xml:lang="en"><div class="package" lang="en" xml:lang="en"><p>The Linux package contains the Linux kernel.</p><p>For the sheng target this is the mainline
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>12.3. Linux-7.3.4-SM8550</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 12. Making the LFS System Bootable</h3><ul><li class="prev"><a accesskey="p" href="fstab.html" title="Creating the /etc/fstab File">Prev</a><p>Creating the /etc/fstab File</p></li><li class="next"><a accesskey="n" href="v4l2loopback.html" title="v4l2loopback-0.15.4">Next</a><p>v4l2loopback-0.15.4</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="chapter-sheng-kernel" name="chapter-sheng-kernel"></a>12.3. Linux-7.3.4-SM8550</h1><div class="wrap" lang="en" xml:lang="en"><div class="package" lang="en" xml:lang="en"><p>The Linux package contains the Linux kernel.</p><p>For the sheng target this is the mainline
     <span class="application">sm8550-mainline</span> tree with the Xiaomi Pad 6S
     Pro device tree.  It is built with GCC, exactly like the rest of the
     system.  The source archive is downloaded with the package list in
@@ -21,7 +21,20 @@
       a bit dated, but still give a reasonable overview of the process.</p><p>If all else fails, you can ask for help on the
       <a class="ulink" href="https://www.linuxfromscratch.org/mail.html">lfs-support</a>
       mailing list.  Note that subscribing is required in order for the list
-      to avoid spam.</p></div><p>Prepare for compilation by running the following command:</p><pre class="userinput"><kbd class="command">make mrproper</kbd></pre><p>This ensures that the kernel tree is absolutely clean.  The kernel
+      to avoid spam.</p></div><p>Apply the community patches before configuring the kernel.  They
+    are written for 7.3.4 and are the same patches used by
+    the sheng RPM packaging:</p><pre class="userinput"><kbd class="command">patch -Np1 -i ../0001-media-iris-decode-order-output-and-64-capture-buffers.patch
+patch -Np1 -i ../0002-media-iris-deblocking-filter-controls.patch
+patch -Np1 -i ../0004-media-iris-preserve-timestamps-on-error-buffers.patch
+patch -Np1 -i ../0005-media-i2c-s5kjn1-sheng-rename-sensor-model.patch</kbd></pre><p>The first, second and fourth patches fix the
+    <span class="application">iris</span> decoder: display-order output with enough
+    capture buffers, the H.264/HEVC deblocking controls and timestamps on
+    error buffers.  The last one renames the sheng
+    <code class="filename">s5kjn1</code> driver to <code class="literal">s5kjn1-sheng</code> so
+    that libcamera can tell its raw gain codes apart from the upstream driver;
+    it must be used together with the sensor helper patch in
+    <a class="xref" href="../chapter11/libcamera.html" title="11.17. Libcamera-0.8.0">Section 11.17, “Libcamera-0.8.0”</a>.  The device-tree compatible
+    strings are unchanged.</p><p>Prepare for compilation by running the following command:</p><pre class="userinput"><kbd class="command">make mrproper</kbd></pre><p>This ensures that the kernel tree is absolutely clean.  The kernel
     team recommends that this command be issued prior to each kernel
     compilation.  Do not rely on the source tree being clean after
     un-tarring.</p><p>There are several ways to configure the kernel options.  Usually,
@@ -46,7 +59,22 @@
         drivers;</p></li><li class="listitem"><p>input: touchscreen, GPIO keys and USB
         HID;</p></li><li class="listitem"><p>USB: dwc3, Type-C and the role switch;</p></li><li class="listitem"><p>WLAN and Bluetooth (ath11k/ath12k and the matching
         Bluetooth transport);</p></li><li class="listitem"><p>QRTR, rpmsg and the Qualcomm remoteproc drivers used
-        by the sensor, charger and audio stacks;</p></li><li class="listitem"><p>ASoC/QDSP6 audio;</p></li><li class="listitem"><p>cgroup v2 (<em class="parameter"><code>CONFIG_CGROUPS</code></em> and
+        by the sensor, charger and audio stacks;</p></li><li class="listitem"><p>ASoC/QDSP6 audio;</p></li><li class="listitem"><p>the camera stack:
+        <em class="parameter"><code>CONFIG_MEDIA_SUPPORT</code></em>,
+        <em class="parameter"><code>CONFIG_MEDIA_CAMERA_SUPPORT</code></em>,
+        <em class="parameter"><code>CONFIG_VIDEO_DEV</code></em>,
+        <em class="parameter"><code>CONFIG_VIDEO_V4L2_SUBDEV_API</code></em>,
+        <em class="parameter"><code>CONFIG_VIDEO_V4L2_I2C</code></em>,
+        <em class="parameter"><code>CONFIG_VIDEO_QCOM_CAMSS</code></em>,
+        <em class="parameter"><code>CONFIG_I2C_QCOM_CCI</code></em>,
+        <em class="parameter"><code>CONFIG_VIDEO_CAMERA_SENSOR</code></em>,
+        <em class="parameter"><code>CONFIG_VIDEO_OV32D40</code></em> and
+        <em class="parameter"><code>CONFIG_VIDEO_S5KJN1_SHENG</code></em>; do not enable the
+        upstream <em class="parameter"><code>CONFIG_VIDEO_S5KJN1</code></em> driver at the
+        same time, both drivers claim the same device-tree
+        compatible;</p></li><li class="listitem"><p><em class="parameter"><code>CONFIG_UDMABUF</code></em>, required by
+        libcamera's software ISP;</p></li><li class="listitem"><p><em class="parameter"><code>CONFIG_VIDEO_QCOM_IRIS</code></em> for
+        hardware video decoding and encoding;</p></li><li class="listitem"><p>cgroup v2 (<em class="parameter"><code>CONFIG_CGROUPS</code></em> and
         <em class="parameter"><code>CONFIG_MEMCG</code></em>).</p></li></ul></div><p>The
       <a class="ulink" href="https://github.com/ianchb/debian-sheng/blob/master/sm8550.config">
       debian-sheng <code class="filename">sm8550.config</code></a> can be used as
@@ -152,7 +180,13 @@ depmod -a "$KREL"</kbd></pre><p>This build does not run an initramfs generator. 
       <span class="command"><strong>chown -R 0:0</strong></span> on the
       <code class="filename">linux-7.3.4</code> directory
       to ensure all files are owned by user
-      <span class="emphasis"><em>root</em></span>.</p><p>If you are updating the configuration and rebuilding the kernel
+      <span class="emphasis"><em>root</em></span>.</p><p>Keep the configured, built tree at
+      <code class="filename">/sources/sm8550-mainline-7.3.4</code>, or note
+      where you unpacked it: the out-of-tree
+      <span class="application">v4l2loopback</span> module in
+      <a class="xref" href="v4l2loopback.html" title="12.4. v4l2loopback-0.15.4">Section 12.4, “v4l2loopback-0.15.4”</a> is built against this
+      tree and needs its <code class="filename">.config</code>,
+      <code class="filename">Module.symvers</code> and generated headers.</p><p>If you are updating the configuration and rebuilding the kernel
       from a retained kernel source tree, normally you should
       <span class="bold"><strong>not</strong></span> run the
       <span class="command"><strong>make mrproper</strong></span> command.  The command would purge the
@@ -197,4 +231,4 @@ EOF</kbd></pre></div><div class="content" lang="en" xml:lang="en"><h2 class="sec
           multitasking machine capable of running scores of programs
           seemingly at the same time</p></td></tr><tr><td><p><a id="System.map"></a><span class="term"><code class="filename">System.map-7.3.4</code></span></p></td><td><p>A list of addresses and symbols; it maps the entry points and
           addresses of all the functions and data structures in the kernel</p></td></tr><tr><td><p><a id="sheng-dtb"></a><span class="term"><code class="filename">sm8550-xiaomi-sheng-7.3.4.dtb</code></span></p></td><td><p>The device tree blob describing the Xiaomi Pad 6S Pro
-          hardware; U-Boot passes it to the kernel at boot time</p></td></tr></tbody></table></div></div></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="fstab.html" title="Creating the /etc/fstab File">Prev</a><p>Creating the /etc/fstab File</p></li><li class="next"><a accesskey="n" href="mkbootimg.html" title="Mkbootimg">Next</a><p>Mkbootimg</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>
+          hardware; U-Boot passes it to the kernel at boot time</p></td></tr></tbody></table></div></div></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="fstab.html" title="Creating the /etc/fstab File">Prev</a><p>Creating the /etc/fstab File</p></li><li class="next"><a accesskey="n" href="v4l2loopback.html" title="v4l2loopback-0.15.4">Next</a><p>v4l2loopback-0.15.4</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

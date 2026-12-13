@@ -1,20 +1,22 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>11.7. Sheng-configs</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 11. Sheng Device Packages</h3><ul><li class="prev"><a accesskey="p" href="sensors.html" title="Sheng-sensors">Prev</a><p>Sheng-sensors</p></li><li class="next"><a accesskey="n" href="devauth.html" title="Sheng-devauth">Next</a><p>Sheng-devauth</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-sheng-device-configs" name="ch-sheng-device-configs"></a>11.7. Sheng-configs</h1><div class="sect1" lang="en" xml:lang="en"><p>This package contains the system configuration that makes the hardware
   usable: WLAN bring-up, the persist mount, Bluetooth MAC handling, suspend
-  tuning and a few service drop-ins.  The upstream archive ships this
-  directory as
-  <code class="filename">sheng-fedora-configs</code>; extract or
-  rename it to <code class="filename">sheng-configs</code> before
-  running the commands below.</p><p>Required: <a class="ulink" href="https://github.com/linux-msm/qbootctl">qbootctl</a>
-  for the boot slot drop-in.</p><pre class="userinput"><kbd class="command">cd sheng-configs
+  tuning, internal-storage filtering and a few service drop-ins.  The upstream
+  archive keeps these files inside the
+  <code class="filename">sheng-device-support</code> directory,
+  together with the sources documented in the other sections of this chapter.
+  This book does not use the merged RPM; take only the configuration subtree
+  and install it as <code class="filename">sheng-configs</code>
+  before running the commands below.</p><p>Required: <a class="ulink" href="https://github.com/linux-msm/qbootctl">qbootctl</a>
+  to mark the Linux boot slot successful for ABL.</p><pre class="userinput"><kbd class="command">cd sheng-configs
 
 install -d /usr/lib/modprobe.d /usr/lib/modules-load.d \
           /usr/lib/NetworkManager/conf.d /usr/lib/sysctl.d \
           /usr/lib/tmpfiles.d /usr/lib/systemd/system \
           /usr/lib/systemd/system-shutdown \
           /usr/lib/systemd/system/getty@tty1.service.d \
-          /usr/lib/systemd/system/qbootctl.service.d \
           /usr/lib/systemd/system/rmtfs.service.d \
           /usr/lib/systemd/system/waydroid-container.service.d \
+          /usr/lib/udev/rules.d \
           /usr/libexec
 
 cat &gt; /usr/lib/modprobe.d/sheng-wlan.conf &lt;&lt; "EOF"
@@ -57,14 +59,14 @@ install -Dm644 usr/lib/systemd/system/sheng-suspend-tuning.service \
     /usr/lib/systemd/system/sheng-suspend-tuning.service
 install -Dm644 usr/lib/systemd/system/getty@tty1.service.d/autologin.conf \
     /usr/lib/systemd/system/getty@tty1.service.d/autologin.conf
-install -Dm644 usr/lib/systemd/system/qbootctl.service.d/wait-for-partitions.conf \
-    /usr/lib/systemd/system/qbootctl.service.d/wait-for-partitions.conf
 install -Dm644 usr/lib/systemd/system/rmtfs.service.d/10-sheng-no-rproc-sync.conf \
     /usr/lib/systemd/system/rmtfs.service.d/10-sheng-no-rproc-sync.conf
 install -Dm644 usr/lib/systemd/system/waydroid-container.service.d/99-clean-stop.conf \
     /usr/lib/systemd/system/waydroid-container.service.d/99-clean-stop.conf
 install -Dm644 usr/lib/tmpfiles.d/99-sheng-x11-unix.conf \
     /usr/lib/tmpfiles.d/99-sheng-x11-unix.conf
+install -Dm644 usr/lib/udev/rules.d/90-sheng-internal-storage.rules \
+    /usr/lib/udev/rules.d/90-sheng-internal-storage.rules
 install -Dm755 usr/lib/systemd/system-shutdown/f2fs-root-shutdown \
     /usr/lib/systemd/system-shutdown/f2fs-root-shutdown
 install -Dm755 usr/libexec/bootmac-fix /usr/libexec/bootmac-fix
@@ -79,9 +81,20 @@ ln -sfn /usr/share/qcom/sm8550/Xiaomi/sheng/config \
     /odm/etc/sensors/config
 ln -sfn /mnt/persist /mnt/vendor/persist
 
-udevadm control --reload</kbd></pre><p>The <code class="filename">/mnt/persist</code> mount is part of the Android
+udevadm control --reload</kbd></pre><p>The <code class="filename">90-sheng-internal-storage.rules</code> rule marks
+  every partition on the internal UFS that is not a Linux filesystem with
+  <code class="envar">UDISKS_IGNORE</code>, so GNOME Files and the shell do not offer
+  Android, firmware, persist or modem volumes for mounting.  It only matches
+  partitions below the <code class="literal">ufshcd-qcom</code> driver, so USB disks
+  are unaffected.  Partitions that udev has already enumerated need a
+  retrigger:</p><pre class="userinput"><kbd class="command">udevadm trigger --subsystem-match=block --action=change</kbd></pre><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>Newer versions of <span class="application">qbootctl</span> order
+    themselves after the boot partition devices, so the old
+    <code class="filename">wait-for-partitions.conf</code> drop-in is no longer
+    shipped.  If qbootctl cannot resolve <code class="literal">boot_a</code> or
+    <code class="literal">boot_b</code> at boot, check that udev has created the
+    by-partlabel symlinks before the unit starts.</p></div><p>The <code class="filename">/mnt/persist</code> mount is part of the Android
   partition layout.  If your installation does not preserve the persist
   partition, the factory Wi-Fi MAC is unavailable and the driver falls back to
   a random address.  The WLAN service treats the MAC check as best effort so
   that Wi-Fi still works in that case.</p><p>Enable the units manually as shown in
-  <a class="xref" href="../chapter12/services.html" title="12.8. Enabling Services">Section 12.8, “Enabling Services”</a>.</p></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="sensors.html" title="Sheng-sensors">Prev</a><p>Sheng-sensors</p></li><li class="next"><a accesskey="n" href="devauth.html" title="Sheng-devauth">Next</a><p>Sheng-devauth</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>
+  <a class="xref" href="../chapter12/services.html" title="12.9. Enabling Services">Section 12.9, “Enabling Services”</a>.</p></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="sensors.html" title="Sheng-sensors">Prev</a><p>Sheng-sensors</p></li><li class="next"><a accesskey="n" href="devauth.html" title="Sheng-devauth">Next</a><p>Sheng-devauth</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

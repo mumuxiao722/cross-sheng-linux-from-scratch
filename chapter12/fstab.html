@@ -13,7 +13,7 @@
 # End /etc/fstab</code>
 EOF</kbd></pre><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>For the Xiaomi Pad 6S Pro (sheng), use a partition label instead of
     a device node and enable the first-boot filesystem grow.  See
-    <a class="xref" href="rootfs.html" title="12.7. Root Filesystem and /etc/fstab">Section 12.7, “Root Filesystem and /etc/fstab”</a> for the full procedure:</p><pre class="userinput"><kbd class="command">cat &gt; /etc/fstab &lt;&lt; "EOF"
+    <a class="xref" href="rootfs.html" title="12.8. Root Filesystem and /etc/fstab">Section 12.8, “Root Filesystem and /etc/fstab”</a> for the full procedure:</p><pre class="userinput"><kbd class="command">cat &gt; /etc/fstab &lt;&lt; "EOF"
 <code class="literal"># Begin /etc/fstab
 
 PARTLABEL=linux  /  ext4  defaults,x-systemd.growfs  0  1

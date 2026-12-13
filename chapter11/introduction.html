@@ -10,7 +10,11 @@
     helpers.</p></li><li class="listitem"><p>xiaomi-sheng-keyboard-backlight: keyboard backlight
     control, built from source with its udev/helper patch.</p></li><li class="listitem"><p>xiaomi-pen-status: the Qt stylus status utility; Qt 6 is
     taken from BLFS.</p></li><li class="listitem"><p>xiaomi-sheng-fingerprint: the largest and most fragile
-    device package.</p></li><li class="listitem"><p>libva-v4l2-iris: video acceleration.</p></li></ol></div><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>All commands in this chapter assume you are already inside the
+    device package.</p></li><li class="listitem"><p>libva-v4l2-iris: video acceleration.</p></li><li class="listitem"><p>libcamera with the sheng sensor helpers: the camera
+    stack, including the software ISP used on sheng.</p></li><li class="listitem"><p>sheng-camera: the libcamera to v4l2loopback bridge for
+    applications that only speak V4L2.</p></li></ol></div><p>The out-of-tree <span class="application">v4l2loopback</span> module is
+  built against the kernel and is therefore documented in
+  <a class="xref" href="../chapter12/v4l2loopback.html" title="12.4. v4l2loopback-0.15.4">Section 12.4, “v4l2loopback-0.15.4”</a>, not here.</p><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>All commands in this chapter assume you are already inside the
     target LFS system, either natively or through an ARM64 chroot.  They
     install into <code class="filename">/usr</code> and
     <code class="filename">/etc</code> directly.</p></div></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="chapter11.html" title="Sheng Device Packages">Prev</a><p>Sheng Device Packages</p></li><li class="next"><a accesskey="n" href="firmware.html" title="Xiaomi-sheng-firmware">Next</a><p>Xiaomi-sheng-firmware</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

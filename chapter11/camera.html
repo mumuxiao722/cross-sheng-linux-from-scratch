@@ -1,0 +1,54 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>11.18. sheng-camera-0.1.2</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 11. Sheng Device Packages</h3><ul><li class="prev"><a accesskey="p" href="libcamera.html" title="Libcamera-0.8.0">Prev</a><p>Libcamera-0.8.0</p></li><li class="next"><a accesskey="n" href="../part-bootable.html" title="Making the LFS System Bootable and Finalizing">Next</a><p>Making the LFS System Bootable and Finalizing</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="ch-sheng-device-camera" name="ch-sheng-device-camera"></a>11.18. sheng-camera-0.1.2</h1><div class="sect1" lang="en" xml:lang="en"><p>This bridge exposes the two libcamera cameras as ordinary V4L2
+  capture devices for applications that do not speak libcamera (browsers,
+  Electron, some conferencing clients):</p><div class="itemizedlist"><ul><li class="listitem"><p><code class="filename">/dev/video40</code> —
+    <code class="literal">Sheng Front</code> (<code class="literal">ov32d40</code>).</p></li><li class="listitem"><p><code class="filename">/dev/video41</code> —
+    <code class="literal">Sheng Rear Main</code>
+    (<code class="literal">s5kjn1-sheng</code>).</p></li></ul></div><p>The sensor is started only while a client keeps the device open and
+  is stopped when the last reader closes it.  Frames are published as
+  tightly packed 1280×720 YUYV with BT.601 colorimetry; the front
+  camera is flipped horizontally so clients that ignore the sensor rotation
+  still get an upright picture.  Slow readers lose frames instead of stalling
+  the camera.</p><p>Required:
+  <a class="ulink" href="https://www.linuxfromscratch.org/blfs/view/12.4-systemd/multimedia/gstreamer10.html">GStreamer</a>
+  with gst-plugins-base and gst-plugins-good, and the libcamera
+  <span class="command"><strong>libcamerasrc</strong></span> plugin from
+  <a class="xref" href="libcamera.html" title="11.17. Libcamera-0.8.0">Section 11.17, “Libcamera-0.8.0”</a>.  The
+  <span class="application">v4l2loopback</span> module from
+  <a class="xref" href="../chapter12/v4l2loopback.html" title="12.4. v4l2loopback-0.15.4">Section 12.4, “v4l2loopback-0.15.4”</a> is needed at runtime.</p><pre class="userinput"><kbd class="command">tar -xf sheng-camera-0.1.2.tar.gz
+cd sheng-camera-0.1.2
+make
+
+install -Dm755 sheng-camera /usr/libexec/sheng-camera
+install -Dm644 udev/72-sheng-camera.rules \
+    /usr/lib/udev/rules.d/72-sheng-camera.rules
+install -Dm644 systemd/sheng-camera@.service \
+    /usr/lib/systemd/system/sheng-camera@.service
+install -Dm644 modprobe/sheng-camera.conf \
+    /usr/lib/modprobe.d/sheng-camera.conf
+install -Dm644 wireplumber/50-sheng-camera.conf \
+    /etc/wireplumber/wireplumber.conf.d/50-sheng-camera.conf
+udevadm control --reload</kbd></pre><p>The modprobe file configures the two loopback devices:</p><pre class="userinput"><kbd class="command">options v4l2loopback devices=2 video_nr=40,41 \
+    card_label="Sheng Front,Sheng Rear Main" exclusive_caps=1,1 max_buffers=4</kbd></pre><p><em class="parameter"><code>exclusive_caps=1</code></em> makes the device report
+  output-only capabilities until the bridge writes its first frame, so
+  clients do not mistake it for a capture device with no source.  The udev
+  rule starts one <code class="filename">sheng-camera@%k.service</code> instance for
+  each loopback device and adjusts permissions once the device switches to
+  capture mode.</p><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>The bridge uses v4l2loopback's private client-usage event to learn
+    when a reader has opened the device.  That event exists since v4l2loopback
+    0.13.0; older modules make the bridge exit immediately.  The event layout
+    is source-level coupling, so check it when upgrading the module.</p></div><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>The camera list in <code class="filename">sheng-camera.c</code> contains the
+    device-tree paths of the two sensors
+    (<code class="literal">/base/soc@0/cci@ac16000/i2c-bus@1/camera@10</code> and
+    <code class="literal">/base/soc@0/cci@ac15000/i2c-bus@1/camera@10</code>).  They are
+    correct for the sheng device tree; update them before using the bridge on
+    another device.  <span class="command"><strong>cam -l</strong></span> prints the names to use.</p></div><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>The WirePlumber drop-in keeps the raw CAMSS nodes and the two
+    loopback devices out of PipeWire, so the desktop camera portal keeps using
+    libcamera directly.  It uses the WirePlumber 0.5 configuration format;
+    without WirePlumber 0.5 the file has no effect and the loopback devices
+    simply show up as extra PipeWire nodes.</p></div><p>After the kernel module is available, verify the setup from inside
+  the running system:</p><pre class="userinput"><kbd class="command">v4l2-ctl --list-devices
+cat /dev/video41 &gt; /dev/null &amp;
+systemctl status 'sheng-camera@*'
+kill %1</kbd></pre><p>The device must be labelled <code class="literal">Sheng Rear Main</code>, the
+  service instance must start on the first read and exit again when the
+  reader goes away.</p></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="libcamera.html" title="Libcamera-0.8.0">Prev</a><p>Libcamera-0.8.0</p></li><li class="next"><a accesskey="n" href="../part-bootable.html" title="Making the LFS System Bootable and Finalizing">Next</a><p>Making the LFS System Bootable and Finalizing</p></li><li class="up"><a accesskey="u" href="chapter11.html" title="Chapter 11. Sheng Device Packages">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

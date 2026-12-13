@@ -1,5 +1,10 @@
 8571822228e0e1b5332e4ccdf2baf566  prefer-abl-memory-layout.patch
 867deba9f77a65a82aa74cb6570b513c  xiaomi-sheng-keyboard-backlight-pr1.patch
+d71d7c7752abeba35956aefb7fc3fae2  0001-media-iris-decode-order-output-and-64-capture-buffers.patch
+4bc41076ca7f8b5e4cf9303819f9d55d  0002-media-iris-deblocking-filter-controls.patch
+09ff06fcce0306acf250460342cdab61  0003-sensor-helpers-sheng.patch
+a77d7cbe8f932e8170998188a650574f  0004-media-iris-preserve-timestamps-on-error-buffers.patch
+7032d5a7de8bd0dfc105f9711d32e3ef  0005-media-i2c-s5kjn1-sheng-rename-sensor-model.patch
 590765dee95907dbc3c856f7255bd669  acl-2.3.2.tar.xz
 227043ec2f6ca03c0948df5517f9c927  attr-2.5.2.tar.gz
 1be79f7106ab6767f18391c5e22be701  autoconf-2.72.tar.xz

@@ -38,7 +38,7 @@
           Because the backup archive is compressed, it takes a relatively
           long time (over 10 minutes) even on a reasonably fast system.
        </p></div><pre class="userinput"><kbd class="command">cd /
-tar -cJpf /mnt/lfs-temp-tools-cross-r12.4-131-systemd.tar.xz . \
+tar -cJpf /mnt/lfs-temp-tools-cross-r12.4-132-systemd.tar.xz . \
     --exclude="dev/*" --exclude="proc/*"
     --exclude="sys/*" --exclude="run/*"
     --exclude="mnt/*"</kbd></pre><p>Unmount the partition containing the backup:</p><pre class="userinput"><kbd class="command">umount /mnt</kbd></pre></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">7.13.3. Restore</h2><p>
@@ -64,7 +64,7 @@ mount -v -t ext4 <em class="replaceable"><code>/dev/sdx4</code></em> /mnt/lfs-ba
     it will destroy your entire host system.
     YOU ARE WARNED.</p></div><pre class="screen"><code class="literal">cd /mnt/lfs-target
 rm -rf ./*
-tar -xpf /mnt/lfs-backup/lfs-temp-tools-cross-r12.4-131-systemd.tar.xz</code></pre><p>
+tar -xpf /mnt/lfs-backup/lfs-temp-tools-cross-r12.4-132-systemd.tar.xz</code></pre><p>
        Again, unmount the two partitions, reconnect the device to the target
        machine, boot it and continue building the rest of system:
     </p><pre class="screen"><code class="computeroutput">umount /mnt/lfs-{target,backup}</code></pre><div class="admon important"><img alt="[Important]" src="../images/important.png" /><h3>Important</h3><p>

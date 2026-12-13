@@ -1,0 +1,30 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>12.4. v4l2loopback-0.15.4</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 12. Making the LFS System Bootable</h3><ul><li class="prev"><a accesskey="p" href="kernel.html" title="Linux-7.3.4-SM8550">Prev</a><p>Linux-7.3.4-SM8550</p></li><li class="next"><a accesskey="n" href="mkbootimg.html" title="Mkbootimg">Next</a><p>Mkbootimg</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="chapter-sheng-v4l2loopback" name="chapter-sheng-v4l2loopback"></a>12.4. v4l2loopback-0.15.4</h1><div class="sect1" lang="en" xml:lang="en"><p>v4l2loopback is an out-of-tree module that turns writes from one
+  process into capture frames for another.  The
+  <span class="application">sheng-camera</span> bridge from
+  <a class="xref" href="../chapter11/camera.html" title="11.18. sheng-camera-0.1.2">Section 11.18, “sheng-camera-0.1.2”</a> writes into two of its devices,
+  which is how the sensors become <code class="filename">/dev/video40</code> and
+  <code class="filename">/dev/video41</code>.  The community RPM builds the module
+  inside the kernel package; here it is built separately against the kernel
+  tree from <a class="xref" href="kernel.html" title="12.3. Linux-7.3.4-SM8550">Section 12.3, “Linux-7.3.4-SM8550”</a>.</p><p>Required: the configured and built kernel tree.  The commands below
+  assume it is still at <code class="filename">/sources/sm8550-mainline-7.3.4</code>; adjust the path if you
+  unpacked it elsewhere.  Use the same compiler that built the kernel: the
+  module records the compiler version in its vermagic and will refuse to load
+  if they differ.</p><pre class="userinput"><kbd class="command">tar -xf v4l2loopback-0.15.4.tar.gz
+cd v4l2loopback-0.15.4
+make -C /sources/sm8550-mainline-7.3.4 M=$PWD modules
+
+KREL=$(make -s -C /sources/sm8550-mainline-7.3.4 kernelrelease)
+install -Dm644 v4l2loopback.ko \
+    /usr/lib/modules/$KREL/extra/v4l2loopback.ko
+depmod -a "$KREL"</kbd></pre><p>The module goes into <code class="filename">extra/</code> so <span class="command"><strong>depmod</strong></span> indexes it
+  together with the in-tree modules.  If the kernel was built with
+  <em class="parameter"><code>CONFIG_MODULE_COMPRESS</code></em>, compress the file with the
+  same algorithm and suffix before installing it.</p><p>The device numbers, labels and buffer settings are not module
+  parameters of the kernel; they come from
+  <code class="filename">/usr/lib/modprobe.d/sheng-camera.conf</code>, which is
+  installed by <span class="application">sheng-camera</span>:</p><pre class="userinput"><kbd class="command">options v4l2loopback devices=2 video_nr=40,41 \
+    card_label="Sheng Front,Sheng Rear Main" exclusive_caps=1,1 max_buffers=4</kbd></pre><p>After a reboot, load the module once by hand and check that both
+  devices appear:</p><pre class="userinput"><kbd class="command">modprobe v4l2loopback
+v4l2-ctl --list-devices</kbd></pre><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>Use v4l2loopback 0.13.0 or newer.  The bridge relies on the
+    private client-usage event introduced in that release; with an older
+    module it exits as soon as it starts.</p></div></div><div class="navfooter"><ul><li class="prev"><a accesskey="p" href="kernel.html" title="Linux-7.3.4-SM8550">Prev</a><p>Linux-7.3.4-SM8550</p></li><li class="next"><a accesskey="n" href="mkbootimg.html" title="Mkbootimg">Next</a><p>Mkbootimg</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div></body></html>

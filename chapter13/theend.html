@@ -3,22 +3,22 @@
   <code class="filename">/etc/lfs-release</code> file. By having this file, it is very
   easy for you (and for us if you need to ask for help at some point) to find
   out which LFS version is installed on the system. Create this file by
-  running:</p><pre class="userinput"><kbd class="command">echo cross-r12.4-131-systemd &gt; /etc/lfs-release</kbd></pre><p>Two files describing the installed system may be used by packages that
+  running:</p><pre class="userinput"><kbd class="command">echo cross-r12.4-132-systemd &gt; /etc/lfs-release</kbd></pre><p>Two files describing the installed system may be used by packages that
   can be installed on the system later, either in binary form or by building
   them.</p><p>The first one shows the status of your
   new system with respect to the Linux Standards Base (LSB).  To create
   this file, run:</p><pre class="userinput"><kbd class="command">cat &gt; /etc/lsb-release &lt;&lt; "EOF"
 DISTRIB_ID="Linux From Scratch"
-DISTRIB_RELEASE="cross-r12.4-131-systemd"
+DISTRIB_RELEASE="cross-r12.4-132-systemd"
 DISTRIB_CODENAME="&lt;your name here&gt;"
 DISTRIB_DESCRIPTION="Linux From Scratch"
 EOF</kbd></pre><p>The second one contains roughly the same information, and is used
   by systemd and other system software.  To create
   this file, run:</p><pre class="userinput"><kbd class="command">cat &gt; /etc/os-release &lt;&lt; "EOF"
 NAME="Linux From Scratch"
-VERSION="cross-r12.4-131-systemd"
+VERSION="cross-r12.4-132-systemd"
 ID=lfs
-PRETTY_NAME="Linux From Scratch cross-r12.4-131-systemd"
+PRETTY_NAME="Linux From Scratch cross-r12.4-132-systemd"
 VERSION_CODENAME="&lt;your name here&gt;"
 HOME_URL="https://www.linuxfromscratch.org/lfs/"
 RELEASE_TYPE="development"

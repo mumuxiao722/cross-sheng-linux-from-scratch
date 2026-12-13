@@ -19,7 +19,23 @@ install -Dm644 kbd-backlight-sync.service \
     /usr/lib/systemd/user/kbd-backlight-sync.service
 install -Dm644 90-kbd-backlight.rules \
     /usr/lib/udev/rules.d/90-kbd-backlight.rules
-udevadm control --reload</kbd></pre><p>The helper uses <code class="filename">/etc/kbd-backlight</code> to remember
+
+cat &gt; /etc/sudoers.d/zz-sheng-backlight &lt;&lt; "EOF"
+<code class="literal"># kbd-backlight-sync reads the fold-angle helper journal from the session.
+# The command is read-only and limited to that unit.  Both paths are listed
+# because the invoking user's PATH decides which one sudo resolves.
+ALL ALL=(root) NOPASSWD: /usr/bin/journalctl -u xiaomi-sheng-keyboard-helper-angle -n 5 --no-pager, /usr/bin/journalctl -u xiaomi-sheng-keyboard-helper-angle -f -o json --no-pager, /usr/sbin/journalctl -u xiaomi-sheng-keyboard-helper-angle -n 5 --no-pager, /usr/sbin/journalctl -u xiaomi-sheng-keyboard-helper-angle -f -o json --no-pager</code>
+EOF
+chmod 440 /etc/sudoers.d/zz-sheng-backlight
+visudo -c
+
+udevadm control --reload</kbd></pre><p>The sudoers file is required by the optional screen-brightness sync:
+  <span class="command"><strong>kbd-backlight-sync</strong></span> follows the fold-angle helper journal
+  with <span class="command"><strong>sudo journalctl</strong></span>, and without the rule it fails every
+  few seconds.  The service is a user unit; enable it for all users with
+  <span class="command"><strong>systemctl --global enable kbd-backlight-sync</strong></span> as shown in
+  <a class="xref" href="../chapter12/services.html" title="12.9. Enabling Services">Section 12.9, “Enabling Services”</a>, or skip both the rule and the
+  service if you do not want the brightness sync.</p><p>The helper uses <code class="filename">/etc/kbd-backlight</code> to remember
   the last brightness value.  The udev rule restores it when the HID device
   appears; the user service keeps the state synchronized while the keyboard
   is connected.</p><div class="admon note"><img alt="[Note]" src="../images/note.png" /><h3>Note</h3><p>The upstream project does not ship a conventional build system and

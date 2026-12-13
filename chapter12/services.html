@@ -1,4 +1,4 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>12.8. Enabling Services</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 12. Making the LFS System Bootable</h3><ul><li class="prev"><a accesskey="p" href="rootfs.html" title="Root Filesystem and /etc/fstab">Prev</a><p>Root Filesystem and /etc/fstab</p></li><li class="next"><a accesskey="n" href="flash.html" title="Flashing the Device">Next</a><p>Flashing the Device</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="chapter-sheng-boot-services" name="chapter-sheng-boot-services"></a>12.8. Enabling Services</h1><div class="sect1" lang="en" xml:lang="en"><p>The device packages install systemd units but do not enable them on a
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>12.9. Enabling Services</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 12. Making the LFS System Bootable</h3><ul><li class="prev"><a accesskey="p" href="rootfs.html" title="Root Filesystem and /etc/fstab">Prev</a><p>Root Filesystem and /etc/fstab</p></li><li class="next"><a accesskey="n" href="flash.html" title="Flashing the Device">Next</a><p>Flashing the Device</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="chapter-sheng-boot-services" name="chapter-sheng-boot-services"></a>12.9. Enabling Services</h1><div class="sect1" lang="en" xml:lang="en"><p>The device packages install systemd units but do not enable them on a
   source-built system.  Enable the ones you need from inside the target
   environment.  If you skipped a package, skip its units as well.</p><pre class="userinput"><kbd class="command">systemctl enable NetworkManager
 systemctl enable systemd-resolved
@@ -19,20 +19,30 @@ systemctl enable sheng-suspend-tuning
 systemctl enable bootmac-fix-bluetooth
 systemctl enable mnt-persist.mount
 
+# User unit: screen-brightness sync for the keyboard cover.
+systemctl --global enable kbd-backlight-sync
+
 # Optional, if the corresponding packages are installed:
 systemctl enable qteesupplicant 2&gt;/dev/null || true
 systemctl enable qbootctl 2&gt;/dev/null || true
-systemctl enable fprintd 2&gt;/dev/null || true</kbd></pre><p>If you built the fingerprint package, also enable the SFS helper and
+systemctl enable fprintd 2&gt;/dev/null || true</kbd></pre><p>The two <code class="filename">sheng-camera@</code> instances and the
+  <span class="application">v4l2loopback</span> module are started by udev when the
+  sensors register; there is nothing to enable for them.  The camera stack is
+  ready when <span class="command"><strong>v4l2-ctl --list-devices</strong></span> lists
+  <code class="literal">Sheng Front</code> and <code class="literal">Sheng Rear Main</code> and
+  <span class="command"><strong>cam -l</strong></span> lists both sensors.</p><p>If you built the fingerprint package, also enable the SFS helper and
   make sure the fprintd drop-in is in place.</p><div class="admon warning"><img alt="[Warning]" src="../images/warning.png" /><h3>Warning</h3><p><code class="filename">adsprpcd_audiopd.service</code> must stay disabled.
     The main <code class="filename">adsprpcd</code> already opens the ADSP listener;
     the audiopd unit opens a second one and fails with an out-of-memory error
     on sheng.</p></div><p>Set the hostname, create a user and configure sudo as in
   <a class="xref" href="../chapter09/chapter09.html" title="Chapter 9. System Configuration">Chapter 9</a>.  The sheng packages assume a normal
-  systemd system with D-Bus, polkit and udev running.</p><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.8.1. Checking the First Boot</h2><p>After flashing and rebooting, a serial console or a working display
+  systemd system with D-Bus, polkit and udev running.</p><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.9.1. Checking the First Boot</h2><p>After flashing and rebooting, a serial console or a working display
     is essential for debugging.  Useful checks:</p><pre class="userinput"><kbd class="command">systemctl --failed
-dmesg | grep -Ei 'firmware|ath12k|adreno|sensor|qmi|iris'
-lsmod | grep -E 'ath12k|fastrpc|qcom'
-ssccli --help</kbd></pre><p>If the display stays black but the device is otherwise alive, the
+dmesg | grep -Ei 'firmware|ath12k|adreno|sensor|qmi|iris|camss|s5kjn1|ov32d40'
+lsmod | grep -E 'ath12k|fastrpc|qcom|v4l2loopback'
+ssccli --help
+cam -l
+v4l2-ctl --list-devices</kbd></pre><p>If the display stays black but the device is otherwise alive, the
     device tree or the panel driver is the first suspect.  If the root
     filesystem is not found, check the <code class="literal">root=PARTLABEL=</code>
     value in <code class="filename">boot.img</code> or

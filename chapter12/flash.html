@@ -1,6 +1,6 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>12.9. Flashing the Device</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 12. Making the LFS System Bootable</h3><ul><li class="prev"><a accesskey="p" href="services.html" title="Enabling Services">Prev</a><p>Enabling Services</p></li><li class="next"><a accesskey="n" href="limitations.html" title="Known Limitations">Next</a><p>Known Limitations</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="chapter-sheng-flash" name="chapter-sheng-flash"></a>12.9. Flashing the Device</h1><div class="sect1" lang="en" xml:lang="en"><div class="admon warning"><img alt="[Warning]" src="../images/warning.png" /><h3>Warning</h3><p>The following steps modify the partition table and can destroy
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /><title>12.10. Flashing the Device</title><link rel="stylesheet" type="text/css" href="../stylesheets/lfs.css" /><meta name="generator" content="DocBook XSL Stylesheets Vsnapshot" /><link rel="stylesheet" href="../stylesheets/lfs-print.css" type="text/css" media="print" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head><body class="lfs" id="lfs-on Cross Linux From Scratch (CLFS) 12.4 Systemd"><div class="navheader"><h4>Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd</h4><h3>Chapter 12. Making the LFS System Bootable</h3><ul><li class="prev"><a accesskey="p" href="services.html" title="Enabling Services">Prev</a><p>Enabling Services</p></li><li class="next"><a accesskey="n" href="limitations.html" title="Known Limitations">Next</a><p>Known Limitations</p></li><li class="up"><a accesskey="u" href="chapter12.html" title="Chapter 12. Making the LFS System Bootable">Up</a></li><li class="home"><a accesskey="h" href="../index.html" title="Sheng Linux From Scratch - Based on Cross Linux From Scratch (CLFS) 12.4 Systemd">Home</a></li></ul></div><h1 class="sect1"><a id="chapter-sheng-flash" name="chapter-sheng-flash"></a>12.10. Flashing the Device</h1><div class="sect1" lang="en" xml:lang="en"><div class="admon warning"><img alt="[Warning]" src="../images/warning.png" /><h3>Warning</h3><p>The following steps modify the partition table and can destroy
     Android and user data.  Back up everything first.  A mistake can leave the
-    tablet without a bootable system until it is recovered with a computer.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.9.1. Preparing the Partition</h2><p>These steps are performed in TWRP.  TWRP does not always include
+    tablet without a bootable system until it is recovered with a computer.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.10.1. Preparing the Partition</h2><p>These steps are performed in TWRP.  TWRP does not always include
     <span class="command"><strong>parted</strong></span>; push the statically linked ARM build from the
     sheng community to <code class="filename">/tmp</code> and run it as
     <code class="systemitem">root</code>:</p><pre class="userinput"><kbd class="command">adb push parted /tmp
@@ -17,7 +17,7 @@ quit</kbd></pre><p>The first partition keeps Android in <code class="literal">us
     the second is the new Linux root filesystem.  For a single-boot
     installation, do not create <code class="literal">linux</code>; install into
     <code class="literal">userdata</code> instead.  Do not touch the
-    <code class="literal">persist</code> partition.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.9.2. Flashing the Android Boot Chain</h2><p>The examples below use slot B and a partition named
+    <code class="literal">persist</code> partition.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.10.2. Flashing the Android Boot Chain</h2><p>The examples below use slot B and a partition named
     <code class="literal">linux</code>.  Adjust the slot and label to your setup.</p><pre class="userinput"><kbd class="command">fastboot erase dtbo_b
 fastboot flash boot_b boot.img
 fastboot flash linux rootfs.img
@@ -27,8 +27,8 @@ fastboot reboot</kbd></pre><p>For single boot, flash the root filesystem to
 fastboot flash userdata rootfs.img
 fastboot reboot</kbd></pre><p>The <code class="filename">boot.img</code> must have been packed with the
     matching <code class="literal">root=PARTLABEL=</code> value.  A mismatch produces a
-    kernel panic with no root filesystem.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.9.3. Flashing the U-Boot Chain</h2><p>For the U-Boot chain, flash the U-Boot image built in
-    <a class="xref" href="uboot.html" title="12.6. Building U-Boot from Source">Section 12.6, “Building U-Boot from Source”</a> to the boot slot and the root
+    kernel panic with no root filesystem.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.10.3. Flashing the U-Boot Chain</h2><p>For the U-Boot chain, flash the U-Boot image built in
+    <a class="xref" href="uboot.html" title="12.7. Building U-Boot from Source">Section 12.7, “Building U-Boot from Source”</a> to the boot slot and the root
     filesystem to the Linux partition.  For a single-boot installation, flash
     U-Boot to both slots so that a slot switch cannot lose the bootloader:</p><pre class="userinput"><kbd class="command">fastboot flash boot_a uboot-sheng.img
 fastboot flash boot_b uboot-sheng.img
@@ -36,7 +36,7 @@ fastboot flash userdata rootfs.img
 fastboot reboot</kbd></pre><p>U-Boot reads <code class="filename">/boot/extlinux/extlinux.conf</code> from
     the root filesystem.  If the menu appears but the kernel does not start,
     check the <code class="filename">kernel</code> and <code class="filename">fdt</code> paths in
-    that file.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.9.4. Recovery</h2><p>Keep the previous working <code class="filename">boot.img</code>,
+    that file.</p></div><div class="sect2" lang="en" xml:lang="en"><h2 class="sect2">12.10.4. Recovery</h2><p>Keep the previous working <code class="filename">boot.img</code>,
     <code class="filename">rootfs.img</code> and a copy of the original partition
     table.  If the device does not boot, use fastboot to flash the known-good
     images, or boot TWRP and restore the partition layout.  The Android

@@ -12,9 +12,17 @@ https://gitlab.freedesktop.org/libfprint/libfprint/-/archive/v1.94.10/libfprint-
 https://github.com/ianchb/xiaomi-mipps-auth/archive/refs/tags/0.21.tar.gz
 https://github.com/ianchb/xiaomi-charger-mode/archive/refs/tags/0.20.tar.gz
 https://github.com/FFT-infra/qualcomm-iris-vaapi/archive/0bf39a031d1860c526dd4e6523e9d5ea7180a50b.tar.gz
+https://gitlab.freedesktop.org/camera/libcamera/-/archive/v0.8.0/libcamera-v0.8.0.tar.bz2
+https://github.com/umlaeute/v4l2loopback/archive/refs/tags/v0.15.4.tar.gz
+https://github.com/mumuxiao722/sheng-camera/archive/refs/tags/v0.1.2.tar.gz
 https://github.com/SushyDev/u-boot/archive/refs/heads/xiaomi-sheng.tar.gz
 https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/prefer-abl-memory-layout.patch
 https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/xiaomi-sheng-keyboard-backlight-pr1.patch
+https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/0001-media-iris-decode-order-output-and-64-capture-buffers.patch
+https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/0002-media-iris-deblocking-filter-controls.patch
+https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/0003-sensor-helpers-sheng.patch
+https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/0004-media-iris-preserve-timestamps-on-error-buffers.patch
+https://raw.githubusercontent.com/mumuxiao722/cross-sheng-linux-from-scratch/main/0005-media-i2c-s5kjn1-sheng-rename-sensor-model.patch
 https://download.savannah.gnu.org/releases/acl/acl-2.3.2.tar.xz
 https://download.savannah.gnu.org/releases/attr/attr-2.5.2.tar.gz
 https://ftp.gnu.org/gnu/autoconf/autoconf-2.72.tar.xz
